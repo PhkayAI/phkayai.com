@@ -46,6 +46,8 @@ export interface SiteCopy {
     errorEmpty: string;
     errorInvalid: string;
     errorDuplicate: string;
+    errorFailed: string;
+    submitting: string;
   };
   about: {
     kicker: string;
@@ -173,6 +175,8 @@ export const COPY: Record<Locale, SiteCopy> = {
       errorEmpty: 'Enter your email address to request early access.',
       errorInvalid: 'Enter a valid email address (for example, name@company.com).',
       errorDuplicate: 'This email is already on the Phkay early access list.',
+      errorFailed: 'We could not save your request. Please try again in a moment.',
+      submitting: 'Sending…',
     },
     about: {
       kicker: 'ABOUT PHKAY',
@@ -294,6 +298,8 @@ export const COPY: Record<Locale, SiteCopy> = {
       errorEmpty: 'សូមបញ្ចូលអ៊ីមែលរបស់អ្នក ដើម្បីស្នើសុំប្រើប្រាស់មុន',
       errorInvalid: 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ (ឧ. name@company.com)',
       errorDuplicate: 'អ៊ីមែលនេះមានក្នុងបញ្ជីស្នើសុំរបស់ Phkay រួចហើយ',
+      errorFailed: 'មិនអាចរក្សាទុកសំណើរបស់អ្នកបានទេ សូមព្យាយាមម្តងទៀត',
+      submitting: 'កំពុងផ្ញើ…',
     },
     about: {
       kicker: 'អំពី PHKAY',

@@ -2,6 +2,8 @@ import { useState, type RefObject } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { SiteCopy } from '../lib/i18n';
+import { joinEarlyAccess, loadJoinedEmail, saveJoinedEmail } from '../lib/earlyAccess';
+import { supabase } from '../lib/supabase';
 import { validateWaitlistEmail } from '../lib/waitlist';
 
 interface EarlyAccessFormProps {
@@ -13,12 +15,14 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [registeredEmails, setRegisteredEmails] = useState<string[]>([]);
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(() => loadJoinedEmail());
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const check = validateWaitlistEmail(email, registeredEmails, {
+    if (isSubmitting) return;
+
+    const check = validateWaitlistEmail(email, [], {
       empty: copy.errorEmpty,
       invalid: copy.errorInvalid,
       duplicate: copy.errorDuplicate,
@@ -29,7 +33,22 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
     }
 
     setError(null);
-    setRegisteredEmails((prev) => [...prev, check.normalizedEmail]);
+    setIsSubmitting(true);
+    const result = await joinEarlyAccess(supabase, check.normalizedEmail);
+    setIsSubmitting(false);
+
+    if (result !== 'joined') {
+      setError(
+        {
+          duplicate: copy.errorDuplicate,
+          invalid: copy.errorInvalid,
+          failed: copy.errorFailed,
+        }[result]
+      );
+      return;
+    }
+
+    saveJoinedEmail(check.normalizedEmail);
     setSubmittedEmail(check.normalizedEmail);
     setEmail('');
   };
@@ -101,6 +120,8 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
                 autoComplete="email"
                 placeholder={copy.placeholder}
                 value={email}
+                maxLength={254}
+                readOnly={isSubmitting}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   if (error) setError(null);
@@ -111,9 +132,11 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
               />
               <button
                 type="submit"
-                className="group relative min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-[9px] bg-[#FF925C] text-[#21182C] font-display text-sm font-semibold tracking-[-0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_20px_-6px_rgba(255,146,92,0.55)] hover:bg-[#ffa070] active:scale-[0.985] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F1EA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#21182C]"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="disabled:opacity-60 disabled:cursor-wait group relative min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-[9px] bg-[#FF925C] text-[#21182C] font-display text-sm font-semibold tracking-[-0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_20px_-6px_rgba(255,146,92,0.55)] hover:bg-[#ffa070] active:scale-[0.985] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F1EA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#21182C]"
               >
-                <span>{copy.submitButton}</span>
+                <span>{isSubmitting ? copy.submitting : copy.submitButton}</span>
                 <ArrowUpRight
                   className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   strokeWidth={2.25}
