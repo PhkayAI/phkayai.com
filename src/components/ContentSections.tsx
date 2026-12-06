@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import type { Locale, SiteCopy } from '../lib/i18n';
 import { RoutingScroller } from './RoutingScroller';
+import { StatementScroller } from './StatementScroller';
 import { MOTION_OK, ScrollTrigger, SplitText, gsap } from '../lib/gsapSetup';
 
 interface ContentSectionsProps {
@@ -18,32 +19,6 @@ export function ContentSections({ copy, locale }: ContentSectionsProps) {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        // Statement: words light up as you scroll (Latin script only; Khmer has no word spaces to split on).
-        const statement = root.current?.querySelector<HTMLElement>('[data-statement]');
-        if (statement) {
-          const scrollTrigger = {
-            trigger: statement,
-            start: 'top 82%',
-            end: 'bottom 48%',
-            scrub: true,
-          };
-          if (khmer) {
-            gsap.fromTo(statement, { opacity: 0.4 }, { opacity: 1, ease: 'none', scrollTrigger });
-          } else {
-            SplitText.create(statement, {
-              type: 'words',
-              aria: 'none',
-              autoSplit: true,
-              onSplit: (self) =>
-                gsap.fromTo(
-                  self.words,
-                  { opacity: 0.4 },
-                  { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger },
-                ),
-            });
-          }
-        }
-
         gsap.utils.toArray<HTMLElement>('[data-section]').forEach((section) => {
           const line = section.querySelector('[data-line]');
           const title = section.querySelector<HTMLElement>('[data-title]');
@@ -99,20 +74,9 @@ export function ContentSections({ copy, locale }: ContentSectionsProps) {
   }`;
 
   return (
+    <>
+      <StatementScroller copy={copy} locale={locale} />
     <div ref={root} className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14">
-      <section aria-label={copy.content.learnMore} className="py-16 sm:py-24 lg:py-32">
-        <p
-          data-statement
-          className={`max-w-[26ch] sm:max-w-[34ch] lg:max-w-[40ch] font-display font-bold text-[#F5F1EA] [text-wrap:balance] ${
-            khmer
-              ? 'font-khmer text-[clamp(1.5rem,4.2vw,2.75rem)] leading-[1.55]'
-              : 'text-[clamp(1.75rem,4.6vw,3.5rem)] leading-[1.08] tracking-[-0.03em]'
-          }`}
-        >
-          {copy.content.statement}
-        </p>
-      </section>
-
       {copy.content.sections.map((section, index) =>
         section.id === 'routing' ? (
           <RoutingScroller
@@ -204,5 +168,6 @@ export function ContentSections({ copy, locale }: ContentSectionsProps) {
         </div>
       </section>
     </div>
+    </>
   );
 }
