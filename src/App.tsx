@@ -7,22 +7,69 @@ import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { InteractiveRoutingStar } from './components/InteractiveRoutingStar';
 import { PhkayStarMark } from './components/PhkayStarMark';
 import { COPY, SITE_META, type Locale } from './lib/i18n';
+import { getPageMeta, pathFor, routeFromPath } from './lib/seo';
 import { getNextRoutingMode, type RoutingModeId } from './lib/starEngine';
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const [locale, setLocale] = useState<Locale>('en');
+  const [initialRoute] = useState(() => routeFromPath(window.location.pathname));
+  const [locale, setLocaleState] = useState<Locale>(initialRoute.locale);
   const [activeMode, setActiveMode] = useState<RoutingModeId>('default');
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const [aboutOpen, setAboutOpenState] = useState(initialRoute.id === 'about');
   const [contactOpen, setContactOpen] = useState(false);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
   const copy = COPY[locale];
   const currentYear = new Date().getFullYear();
 
+  // Keep the URL in step with the UI so every view has a shareable, crawlable address.
+  const syncUrl = useCallback((nextLocale: Locale, about: boolean) => {
+    const path = pathFor(nextLocale, about ? 'about' : 'home');
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+  }, []);
+
+  const setLocale = useCallback(
+    (next: Locale) => {
+      setLocaleState(next);
+      syncUrl(next, aboutOpen);
+    },
+    [aboutOpen, syncUrl],
+  );
+
+  const setAboutOpen = useCallback(
+    (open: boolean) => {
+      setAboutOpenState(open);
+      syncUrl(locale, open);
+    },
+    [locale, syncUrl],
+  );
+
   useEffect(() => {
+    const handlePopState = () => {
+      const route = routeFromPath(window.location.pathname);
+      setLocaleState(route.locale);
+      setAboutOpenState(route.id === 'about');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const meta = getPageMeta({
+      id: aboutOpen ? 'about' : 'home',
+      locale,
+      path: pathFor(locale, aboutOpen ? 'about' : 'home'),
+    });
     document.documentElement.lang = locale;
-  }, [locale]);
+    document.title = meta.title;
+    const setContent = (selector: string, value: string, attr = 'content') =>
+      document.head.querySelector(selector)?.setAttribute(attr, value);
+    setContent('meta[name="description"]', meta.description);
+    setContent('link[rel="canonical"]', meta.canonical, 'href');
+    setContent('meta[property="og:title"]', meta.title);
+    setContent('meta[property="og:description"]', meta.description);
+    setContent('meta[property="og:url"]', meta.canonical);
+  }, [locale, aboutOpen]);
 
   const handleCycleMode = useCallback(() => {
     setActiveMode((current) => getNextRoutingMode(current));
@@ -77,13 +124,16 @@ export default function App() {
           aria-label="Primary"
           className="flex items-center gap-3 sm:gap-7 text-[13px] sm:text-sm text-[#F5F1EA]/75"
         >
-          <button
-            type="button"
-            onClick={() => setAboutOpen(true)}
+          <a
+            href={pathFor(locale, 'about')}
+            onClick={(event) => {
+              event.preventDefault();
+              setAboutOpen(true);
+            }}
             className="min-h-[40px] inline-flex items-center hover:text-[#F5F1EA] underline-offset-8 hover:underline decoration-[#FF925C] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded px-1"
           >
             {copy.nav.about}
-          </button>
+          </a>
           <button
             type="button"
             onClick={() => setContactOpen(true)}
@@ -280,13 +330,16 @@ export default function App() {
           aria-label="Footer"
           className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-1.5"
         >
-          <button
-            type="button"
-            onClick={() => setAboutOpen(true)}
+          <a
+            href={pathFor(locale, 'about')}
+            onClick={(event) => {
+              event.preventDefault();
+              setAboutOpen(true);
+            }}
             className="hover:text-[#F5F1EA] transition-colors cursor-pointer whitespace-nowrap"
           >
             {copy.footer.about}
-          </button>
+          </a>
           <span aria-hidden="true" className="text-[#F5F1EA]/25">
             ·
           </span>

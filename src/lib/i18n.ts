@@ -89,6 +89,15 @@ export interface SiteCopy {
     about: string;
     github: string;
   };
+  seo: {
+    homeTitle: string;
+    homeDescription: string;
+    aboutTitle: string;
+    aboutDescription: string;
+    ogAlt: string;
+    faqTitle: string;
+    faq: readonly { question: string; answer: string }[];
+  };
 }
 
 export const SITE_META = {
@@ -222,6 +231,43 @@ export const COPY: Record<Locale, SiteCopy> = {
       about: 'About',
       github: 'GitHub',
     },
+    seo: {
+      homeTitle: 'Phkay | AI Gateway & Agent Platform – One API',
+      homeDescription:
+        'Phkay is an AI gateway and agent platform. Connect to leading AI models with one API, smart routing, automatic failover and budget control.',
+      aboutTitle: 'About Phkay | AI Infrastructure Startup from Cambodia',
+      aboutDescription:
+        'Phkay (Khmer for star) is a Cambodian AI infrastructure startup helping companies adopt leading AI models without vendor lock-in.',
+      ogAlt: 'Phkay — One API. More ways to build.',
+      faqTitle: 'Frequently asked questions',
+      faq: [
+        {
+          question: 'What is Phkay?',
+          answer:
+            'Phkay is an AI gateway and agent platform. It lets developers and businesses reach leading AI models through one reliable API, with smart routing, automatic failover and transparent budget control.',
+        },
+        {
+          question: 'What does the name Phkay mean?',
+          answer:
+            'Phkay (ផ្កាយ) is the Khmer word for star. The logo is a star made of two paths, reflecting both our Cambodian heritage and how Phkay routes each AI request.',
+        },
+        {
+          question: 'How does Phkay route AI requests?',
+          answer:
+            'Phkay can route each request for balanced cost and quality, for the lowest latency, or with automatic failover to healthy backup providers so critical AI agents stay online.',
+        },
+        {
+          question: 'Who is Phkay for?',
+          answer:
+            'Product teams, developers and technology businesses that want to adopt leading AI models without vendor lock-in, from prototype to enterprise scale.',
+        },
+        {
+          question: 'How do I get early access to Phkay?',
+          answer:
+            'Enter your work email in the early access form on phkayai.com. For partnerships or investor introductions, write to hi@phkayai.com.',
+        },
+      ],
+    },
   },
   km: {
     localeLabel: 'ខ្មែរ',
@@ -344,6 +390,43 @@ export const COPY: Record<Locale, SiteCopy> = {
       origin: 'បង្កើតនៅកម្ពុជា',
       about: 'អំពីយើង',
       github: 'GitHub',
+    },
+    seo: {
+      homeTitle: 'Phkay | ច្រកចូល AI និងវេទិកាភ្នាក់ងារ AI',
+      homeDescription:
+        'Phkay គឺជាច្រកចូល AI និងវេទិកាភ្នាក់ងារ AI ភ្ជាប់ទៅម៉ូដែល AI ឈានមុខដោយ API តែមួយ ជាមួយការបញ្ជូនឆ្លាតវៃ ការប្តូរដោយស្វ័យប្រវត្តិ និងការគ្រប់គ្រងថវិកា',
+      aboutTitle: 'អំពី Phkay | ក្រុមហ៊ុនហេដ្ឋារចនាសម្ព័ន្ធ AI ពីកម្ពុជា',
+      aboutDescription:
+        'Phkay (ផ្កាយ) គឺជាក្រុមហ៊ុនចាប់ផ្តើមអាជីវកម្មផ្នែកហេដ្ឋារចនាសម្ព័ន្ធ AI ពីកម្ពុជា ជួយអាជីវកម្មប្រើម៉ូដែល AI ឈានមុខដោយមិនជាប់នឹងអ្នកផ្តល់សេវាតែមួយ',
+      ogAlt: 'Phkay — API តែមួយ វិធីច្រើនទៀតដើម្បីបង្កើត',
+      faqTitle: 'សំណួរដែលសួរញឹកញាប់',
+      faq: [
+        {
+          question: 'Phkay គឺជាអ្វី?',
+          answer:
+            'Phkay គឺជាច្រកចូល AI និងវេទិកាភ្នាក់ងារ AI ដែលជួយអ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មភ្ជាប់ទៅម៉ូដែល AI ឈានមុខតាម API តែមួយ ជាមួយការបញ្ជូនឆ្លាតវៃ ការប្តូរដោយស្វ័យប្រវត្តិ និងការគ្រប់គ្រងថវិកាច្បាស់លាស់',
+        },
+        {
+          question: 'ឈ្មោះ Phkay មានន័យដូចម្តេច?',
+          answer:
+            'Phkay (ផ្កាយ) ជាពាក្យខ្មែរមានន័យថា star និមិត្តសញ្ញារបស់យើងជាផ្កាយដែលបង្កើតពីផ្លូវពីរ ឆ្លុះបញ្ចាំងពីបេតិកភ័ណ្ឌកម្ពុជា និងរបៀបដែល Phkay បញ្ជូនសំណើ AI នីមួយៗ',
+        },
+        {
+          question: 'Phkay បញ្ជូនសំណើ AI យ៉ាងដូចម្តេច?',
+          answer:
+            'Phkay អាចបញ្ជូនសំណើដើម្បីតុល្យភាពតម្លៃ និងគុណភាព ឬល្បឿនលឿនបំផុត ឬប្តូរទៅអ្នកផ្តល់សេវាបម្រុងដោយស្វ័យប្រវត្តិ ដើម្បីឱ្យភ្នាក់ងារ AI សំខាន់ៗដំណើរការជានិច្ច',
+        },
+        {
+          question: 'Phkay សម្រាប់អ្នកណា?',
+          answer:
+            'សម្រាប់ក្រុមផលិតផល អ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មបច្ចេកវិទ្យាដែលចង់ប្រើម៉ូដែល AI ឈានមុខដោយមិនជាប់នឹងអ្នកផ្តល់សេវាតែមួយ ចាប់ពីគំរូដំបូងដល់កម្រិតសហគ្រាស',
+        },
+        {
+          question: 'តើខ្ញុំអាចស្នើសុំប្រើ Phkay មុនគេដោយរបៀបណា?',
+          answer:
+            'បញ្ចូលអ៊ីមែលការងាររបស់អ្នកក្នុងទម្រង់ស្នើសុំប្រើមុននៅ phkayai.com សម្រាប់ភាពជាដៃគូ ឬការណែនាំវិនិយោគ សូមសរសេរមកកាន់ hi@phkayai.com',
+        },
+      ],
     },
   },
 };
