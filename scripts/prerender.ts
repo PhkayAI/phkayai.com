@@ -41,6 +41,19 @@ function headBlock(route: PageRoute): string {
   ].join('\n    ');
 }
 
+function sectionsHtml(copy: (typeof COPY)['en']): string {
+  const sections = copy.content.sections
+    .map(
+      (sec) =>
+        `<section id="${sec.id}"><h2>${esc(sec.title)}</h2>${sec.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}${sec.items ? `<dl>${sec.items.map((i) => `<dt>${esc(i.title)}</dt><dd>${esc(i.body)}</dd>`).join('')}</dl>` : ''}</section>`,
+    )
+    .join('\n');
+  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.seo.faq
+    .map((f) => `<details open><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`)
+    .join('')}</section>`;
+  return `${sections}\n${faq}`;
+}
+
 /** Crawlable semantic HTML. React's createRoot replaces it as soon as the app mounts. */
 function bodyBlock(route: PageRoute): string {
   const copy = COPY[route.locale];
@@ -49,7 +62,10 @@ function bodyBlock(route: PageRoute): string {
   const other = route.locale === 'en' ? 'km' : 'en';
   const nav = `<nav aria-label="Primary"><a href="${home}">${esc(SITE_META.brand)}</a> <a href="${about}">${esc(copy.nav.about)}</a> <a href="mailto:${SITE_META.email}">${esc(copy.nav.contact)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
 
-  const footer = `<footer><p>© ${new Date().getFullYear()} ${SITE_META.brand} · ${esc(copy.footer.origin)} · <a href="${SITE_META.githubUrl}">${esc(copy.footer.github)}</a> · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a></p></footer>`;
+  const sectionLinks = copy.content.sections
+    .map((sec) => `<a href="${home}#${sec.id}">${esc(sec.title)}</a>`)
+    .join(' ');
+  const footer = `<footer><p>${sectionLinks} <a href="${home}#faq">${esc(copy.seo.faqTitle)}</a></p><p>© ${new Date().getFullYear()} ${SITE_META.brand} · ${esc(copy.footer.origin)} · <a href="${SITE_META.githubUrl}">${esc(copy.footer.github)}</a> · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a></p></footer>`;
 
   let main: string;
   if (route.id === 'about') {
@@ -62,7 +78,9 @@ function bodyBlock(route: PageRoute): string {
 <section><h2>${esc(a.pillar2Title)}</h2><p>${esc(a.pillar2Body)}</p></section>
 <p>${esc(a.origin)}</p>
 <p><a href="${home}">${esc(a.secondaryAction)}</a></p>
-</article></main>`;
+</article>
+${sectionsHtml(copy)}
+</main>`;
   } else {
     const hero = copy.hero;
     main = `<main>
@@ -70,12 +88,7 @@ function bodyBlock(route: PageRoute): string {
 <h1>${esc(hero.headlineLine1)} ${esc(hero.headlineLine2)}</h1>
 <p>${esc(hero.description)}</p>
 <ul>${hero.pillars.map((p) => `<li><strong>${esc(p.label)}</strong>: ${esc(p.value)}</li>`).join('')}</ul>
-<section><h2>${esc(copy.star.captionLeft)}</h2><ul>${Object.values(copy.star.routes)
-      .map((r) => `<li><strong>${esc(r.label)}</strong> (${esc(r.strategy)}): ${esc(r.summary)}</li>`)
-      .join('')}</ul></section>
-<section><h2>${esc(copy.seo.faqTitle)}</h2>${copy.seo.faq
-      .map((f) => `<details open><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`)
-      .join('')}</section>
+${sectionsHtml(copy)}
 </main>`;
   }
   return `<div id="seo-static" style="max-width:720px;margin:0 auto;padding:24px;line-height:1.6"><header>${nav}</header>${main}${footer}</div>`;

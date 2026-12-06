@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { AboutModal } from './components/AboutModal';
 import { ContactModal } from './components/ContactModal';
+import { ContentSections } from './components/ContentSections';
 import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { InteractiveRoutingStar } from './components/InteractiveRoutingStar';
 import { PhkayStarMark } from './components/PhkayStarMark';
@@ -20,6 +21,12 @@ export default function App() {
   const emailInputRef = useRef<HTMLInputElement>(null);
 
   const copy = COPY[locale];
+  const currentRoute = {
+    id: aboutOpen ? ('about' as const) : ('home' as const),
+    locale,
+    path: pathFor(locale, aboutOpen ? 'about' : 'home'),
+  };
+  const shareUrl = getPageMeta(currentRoute).canonical;
   const currentYear = new Date().getFullYear();
 
   // Keep the URL in step with the UI so every view has a shareable, crawlable address.
@@ -87,7 +94,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh xl:min-h-dvh [@media(min-width:1280px)_and_(min-height:800px)]:h-dvh [@media(min-width:1280px)_and_(min-height:800px)]:overflow-hidden bg-[#21182C] text-[#F5F1EA] flex flex-col justify-between relative overflow-x-clip ${
+      className={`min-h-dvh bg-[#21182C] text-[#F5F1EA] flex flex-col relative overflow-x-clip ${
         locale === 'km' ? 'locale-km' : ''
       }`}
     >
@@ -102,6 +109,8 @@ export default function App() {
         }}
       />
 
+      {/* First screen: header + hero fill the viewport; the rest of the page scrolls below */}
+      <div className="min-h-dvh flex flex-col justify-between">
       {/* Top Navigation Bar — clean 3-zone contract */}
       <header className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 pt-4 sm:pt-6 pb-3 sm:pb-4 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark + Routing Star */}
@@ -303,6 +312,17 @@ export default function App() {
         </div>
       </main>
 
+        <a
+          href="#why"
+          className="relative z-10 self-center mb-4 inline-flex items-center gap-1.5 text-xs font-mono-brand text-[#F5F1EA]/55 hover:text-[#FF925C] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded px-2 py-1"
+        >
+          {copy.content.learnMore}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <ContentSections copy={copy} locale={locale} />
+
       {/* Quiet Centered Footer — Organized Brand, Year, Origin & Crucial Links */}
       <footer className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-5 border-t border-[#F5F1EA]/12 flex flex-col lg:flex-row items-center justify-center gap-y-2.5 lg:gap-x-6 text-xs text-[#F5F1EA]/65 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
@@ -344,6 +364,43 @@ export default function App() {
             ·
           </span>
           <a
+            href={pathFor(locale, 'home')}
+            onClick={(event) => {
+              event.preventDefault();
+              setAboutOpenState(false);
+              syncUrl(locale, false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
+          >
+            {copy.footer.home}
+          </a>
+          <span aria-hidden="true" className="text-[#F5F1EA]/25">
+            ·
+          </span>
+          <a href="#faq" className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap">
+            {copy.footer.faq}
+          </a>
+          <span aria-hidden="true" className="text-[#F5F1EA]/25">
+            ·
+          </span>
+          <a
+            href={pathFor(locale === 'en' ? 'km' : 'en', aboutOpen ? 'about' : 'home')}
+            hrefLang={locale === 'en' ? 'km' : 'en'}
+            onClick={(event) => {
+              event.preventDefault();
+              setLocale(locale === 'en' ? 'km' : 'en');
+            }}
+            className={`hover:text-[#F5F1EA] transition-colors whitespace-nowrap ${
+              locale === 'en' ? 'font-khmer' : ''
+            }`}
+          >
+            {locale === 'en' ? COPY.km.localeLabel : COPY.en.localeLabel}
+          </a>
+          <span aria-hidden="true" className="text-[#F5F1EA]/25">
+            ·
+          </span>
+          <a
             href={SITE_META.githubUrl}
             target="_blank"
             rel="noreferrer"
@@ -360,6 +417,33 @@ export default function App() {
           >
             {SITE_META.email}
           </a>
+        </nav>
+
+        <span
+          aria-hidden="true"
+          className="hidden lg:inline-block h-3.5 w-px bg-[#F5F1EA]/15"
+        />
+
+        <nav
+          aria-label={copy.footer.share}
+          className="flex items-center justify-center gap-x-3"
+        >
+          <span>{copy.footer.share}:</span>
+          {[
+            ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`],
+            ['X', `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(getPageMeta(currentRoute).title)}`],
+            ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`],
+          ].map(([label, href]) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
+            >
+              {label}
+            </a>
+          ))}
         </nav>
       </footer>
 
