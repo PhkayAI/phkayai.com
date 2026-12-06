@@ -94,6 +94,7 @@ export interface SiteCopy {
   };
   content: {
     learnMore: string;
+    statement: string;
     sections: readonly {
       id: string;
       title: string;
@@ -248,6 +249,8 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     content: {
       learnMore: 'Learn more',
+      statement:
+        'Phkay lets teams reach every leading AI model through one API, with smart routing, automatic failover and budget control, so you can focus on what you are building.',
       sections: [
         {
           id: 'why',
@@ -508,6 +511,8 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     content: {
       learnMore: 'ស្វែងយល់បន្ថែម',
+      statement:
+        'Phkay ជួយក្រុមការងារភ្ជាប់ទៅម៉ូដែល AI ឈានមុខទាំងអស់តាម API តែមួយ ជាមួយការបញ្ជូនឆ្លាតវៃ ការប្តូរដោយស្វ័យប្រវត្តិ និងការគ្រប់គ្រងថវិកា ដើម្បីឱ្យអ្នកផ្តោតលើអ្វីដែលកំពុងបង្កើត',
       sections: [
         {
           id: 'why',

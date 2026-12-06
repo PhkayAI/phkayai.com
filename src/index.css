@@ -104,3 +104,103 @@
   font-family: var(--font-khmer);
   letter-spacing: -0.01em;
 }
+
+/* ---- Hero + scroll motion (CSS only, so the first screen needs no JavaScript animation library) ---- */
+@keyframes line-rise {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  /* Room for descenders inside the reveal mask. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.hero-line > span {
+  animation: line-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-line:nth-child(2) > span {
+  animation-delay: 0.12s;
+}
+.hero-fade {
+  animation: fade-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.scroll-progress {
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .scroll-progress {
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Playful star: idle float and orbiting satellites run on the compositor. */
+@keyframes star-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+@keyframes star-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.star-float {
+  animation: star-float 7s ease-in-out infinite;
+}
+.star-orbit {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  animation: star-orbit 26s linear infinite;
+}
+.star-orbit-reverse {
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+
+/* Routing route diagram: dashes flow toward the chosen provider. */
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.route-flow {
+  stroke-dasharray: 4 8;
+  animation: route-flow 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line > span,
+  .hero-fade,
+  .star-float,
+  .star-orbit,
+  .route-flow {
+    animation: none;
+  }
+}

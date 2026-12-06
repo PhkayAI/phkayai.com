@@ -11,11 +11,26 @@ const today = new Date().toISOString().slice(0, 10);
 const esc = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Latin Space Grotesk 700 (headline) and Inter 400 (body) paint the first screen, so fetch them early. */
+function fontPreloads(route: PageRoute): string[] {
+  const assets = fs.readdirSync(path.join(dist, 'assets'));
+  const wanted = [/^space-grotesk-latin-700-normal-.*\.woff2$/, /^inter-latin-400-normal-.*\.woff2$/];
+  if (route.locale === 'km') wanted.push(/^noto-sans-khmer-khmer-700-normal-.*\.woff2$/);
+  return wanted.flatMap((pattern) => {
+    const file = assets.find((name) => pattern.test(name));
+    return file
+      ? [`<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`]
+      : [];
+  });
+}
+
 function headBlock(route: PageRoute): string {
   const m = getPageMeta(route);
   const ldJson = JSON.stringify(m.jsonLd).replace(/</g, '\\u003c');
   return [
     `<title>${esc(m.title)}</title>`,
+    `<meta name="color-scheme" content="dark" />`,
+    ...fontPreloads(route),
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
     `<link rel="canonical" href="${m.canonical}" />`,

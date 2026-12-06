@@ -1,15 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AboutModal } from './components/AboutModal';
-import { ContactModal } from './components/ContactModal';
-import { ContentSections } from './components/ContentSections';
 import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { InteractiveRoutingStar } from './components/InteractiveRoutingStar';
 import { PhkayStarMark } from './components/PhkayStarMark';
 import { COPY, SITE_META, type Locale } from './lib/i18n';
 import { getPageMeta, pathFor, routeFromPath } from './lib/seo';
 import { getNextRoutingMode, type RoutingModeId } from './lib/starEngine';
+
+const AboutModal = lazy(() =>
+  import('./components/AboutModal').then((m) => ({ default: m.AboutModal })),
+);
+const ContactModal = lazy(() =>
+  import('./components/ContactModal').then((m) => ({ default: m.ContactModal })),
+);
+// Below-the-fold content pulls in GSAP + ScrollTrigger, so it loads after the first screen.
+const ContentSections = lazy(() =>
+  import('./components/ContentSections').then((m) => ({ default: m.ContentSections })),
+);
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion() ?? false;
@@ -18,6 +26,14 @@ export default function App() {
   const [activeMode, setActiveMode] = useState<RoutingModeId>('default');
   const [aboutOpen, setAboutOpenState] = useState(initialRoute.id === 'about');
   const [contactOpen, setContactOpen] = useState(false);
+  const [aboutSeen, setAboutSeen] = useState(false);
+  const [contactSeen, setContactSeen] = useState(false);
+  useEffect(() => {
+    if (aboutOpen) setAboutSeen(true);
+  }, [aboutOpen]);
+  useEffect(() => {
+    if (contactOpen) setContactSeen(true);
+  }, [contactOpen]);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
   const copy = COPY[locale];
@@ -98,6 +114,11 @@ export default function App() {
         locale === 'km' ? 'locale-km' : ''
       }`}
     >
+      <div
+        aria-hidden="true"
+        className="scroll-progress fixed top-0 inset-x-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#FF925C] to-[#F2B6CD]"
+      />
+
       {/* Subtle architectural hairline grid */}
       <div
         aria-hidden="true"
@@ -229,19 +250,20 @@ export default function App() {
               <span className="text-[#F2B6CD]">{copy.hero.eyebrowSecondary}</span>
             </motion.p>
 
-            <motion.h1
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...entranceTransition, delay: 0.1 }}
+            <h1
               className={`mt-4 sm:mt-5 font-display font-bold text-[#F5F1EA] [text-wrap:balance] ${
                 locale === 'km'
                   ? 'text-[clamp(1.9rem,6.5vw,3.75rem)] lg:text-[clamp(2.1rem,3.4vw,3.75rem)] leading-[1.32] tracking-normal'
                   : 'text-[clamp(2.35rem,8.2vw,3.5rem)] lg:text-[clamp(2.65rem,4.1vw,4.5rem)] leading-[1.0] tracking-[-0.036em]'
               }`}
             >
-              <span className="block">{copy.hero.headlineLine1}</span>
-              <span className="block xl:whitespace-nowrap">{copy.hero.headlineLine2}</span>
-            </motion.h1>
+              <span className={locale === 'km' ? 'block hero-fade' : 'hero-line'}>
+                <span className="block">{copy.hero.headlineLine1}</span>
+              </span>
+              <span className={locale === 'km' ? 'block hero-fade' : 'hero-line'}>
+                <span className="block xl:whitespace-nowrap">{copy.hero.headlineLine2}</span>
+              </span>
+            </h1>
 
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -321,7 +343,9 @@ export default function App() {
         </a>
       </div>
 
-      <ContentSections copy={copy} locale={locale} />
+      <Suspense fallback={<div aria-hidden="true" className="min-h-[60dvh]" />}>
+        <ContentSections copy={copy} locale={locale} />
+      </Suspense>
 
       {/* Quiet Centered Footer — Organized Brand, Year, Origin & Crucial Links */}
       <footer className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-5 border-t border-[#F5F1EA]/12 flex flex-col lg:flex-row items-center justify-center gap-y-2.5 lg:gap-x-6 text-xs text-[#F5F1EA]/65 text-center">
@@ -356,7 +380,7 @@ export default function App() {
               event.preventDefault();
               setAboutOpen(true);
             }}
-            className="hover:text-[#F5F1EA] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors cursor-pointer whitespace-nowrap"
           >
             {copy.footer.about}
           </a>
@@ -371,14 +395,14 @@ export default function App() {
               syncUrl(locale, false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
+            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
           >
             {copy.footer.home}
           </a>
           <span aria-hidden="true" className="text-[#F5F1EA]/25">
             ·
           </span>
-          <a href="#faq" className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap">
+          <a href="#faq" className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap">
             {copy.footer.faq}
           </a>
           <span aria-hidden="true" className="text-[#F5F1EA]/25">
@@ -391,7 +415,7 @@ export default function App() {
               event.preventDefault();
               setLocale(locale === 'en' ? 'km' : 'en');
             }}
-            className={`hover:text-[#F5F1EA] transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap ${
               locale === 'en' ? 'font-khmer' : ''
             }`}
           >
@@ -404,7 +428,7 @@ export default function App() {
             href={SITE_META.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
+            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
           >
             {copy.footer.github}
           </a>
@@ -413,7 +437,7 @@ export default function App() {
           </span>
           <a
             href={`mailto:${SITE_META.email}`}
-            className="font-mono-brand text-[#F5F1EA]/80 hover:text-[#FF925C] transition-colors whitespace-nowrap"
+            className="inline-flex items-center min-h-[24px] font-mono-brand text-[#F5F1EA]/80 hover:text-[#FF925C] transition-colors whitespace-nowrap"
           >
             {SITE_META.email}
           </a>
@@ -439,7 +463,7 @@ export default function App() {
               href={href}
               target="_blank"
               rel="noreferrer noopener"
-              className="hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
+              className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
             >
               {label}
             </a>
@@ -447,22 +471,28 @@ export default function App() {
         </nav>
       </footer>
 
-      {/* Editorial About & Contact Modals */}
-      <AboutModal
-        open={aboutOpen}
-        onClose={() => setAboutOpen(false)}
-        onPartnerClick={() => setContactOpen(true)}
-        onRequestAccess={handleFocusEarlyAccess}
-        copy={copy.about}
-        locale={locale}
-      />
-      <ContactModal
-        open={contactOpen}
-        onClose={() => setContactOpen(false)}
-        copy={copy.contact}
-        emailErrors={copy.earlyAccess}
-        locale={locale}
-      />
+      {/* Editorial About & Contact Modals — chunks load on first open, then stay mounted for exit animations */}
+      <Suspense fallback={null}>
+        {(aboutOpen || aboutSeen) && (
+          <AboutModal
+            open={aboutOpen}
+            onClose={() => setAboutOpen(false)}
+            onPartnerClick={() => setContactOpen(true)}
+            onRequestAccess={handleFocusEarlyAccess}
+            copy={copy.about}
+            locale={locale}
+          />
+        )}
+        {(contactOpen || contactSeen) && (
+          <ContactModal
+            open={contactOpen}
+            onClose={() => setContactOpen(false)}
+            copy={copy.contact}
+            emailErrors={copy.earlyAccess}
+            locale={locale}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

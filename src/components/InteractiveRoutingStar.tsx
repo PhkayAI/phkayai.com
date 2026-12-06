@@ -98,6 +98,8 @@ export function InteractiveRoutingStar({
     const rect = stageRef.current.getBoundingClientRect();
     const normalized = normalizePointer(event.clientX, event.clientY, rect);
     pointerRef.current = normalized;
+    stageRef.current.style.setProperty('--mx', `${((normalized.x + 1) / 2) * 100}%`);
+    stageRef.current.style.setProperty('--my', `${((normalized.y + 1) / 2) * 100}%`);
     syncKinematics(normalized, activeMode, true);
   };
 
@@ -182,7 +184,50 @@ export function InteractiveRoutingStar({
           <line x1="200" y1="370" x2="200" y2="384" stroke="#F5F1EA" strokeOpacity="0.28" strokeWidth="1" />
           <line x1="16" y1="200" x2="30" y2="200" stroke="#F5F1EA" strokeOpacity="0.28" strokeWidth="1" />
           <line x1="370" y1="200" x2="384" y2="200" stroke="#F5F1EA" strokeOpacity="0.28" strokeWidth="1" />
+
+          {/* Orbiting satellites: one per route, the active route's glows brighter */}
+          <g className="star-orbit">
+            <circle cx="200" cy="26" r="4.5" fill="#FF925C" opacity={activeMode === 'default' ? 1 : 0.45} />
+            <circle cx="200" cy="374" r="3" fill="#F5F1EA" opacity={activeMode === 'latency' ? 0.95 : 0.3} />
+          </g>
+          <g className="star-orbit star-orbit-reverse">
+            <circle cx="72" cy="322" r="3.5" fill="#F2B6CD" opacity={activeMode === 'failover' ? 1 : 0.45} />
+          </g>
         </svg>
+
+        {/* Soft glow that follows the cursor (position set via CSS variables, no re-render) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full pointer-events-none transition-opacity duration-300"
+          style={{
+            opacity: isHovered ? 1 : 0,
+            background: `radial-gradient(circle at var(--mx, 50%) var(--my, 50%), ${mode.primaryPathColor}2e 0%, transparent 46%)`,
+          }}
+        />
+
+        {/* Click burst: tiny stars fly out along eight directions */}
+        {!prefersReducedMotion && pulseCount > 0 && (
+          <div key={`burst-${pulseCount}`} aria-hidden="true" className="absolute inset-0 pointer-events-none">
+            {Array.from({ length: 8 }, (_, i) => {
+              const angle = (i / 8) * Math.PI * 2 + pulseCount;
+              return (
+                <motion.span
+                  key={i}
+                  className="absolute left-1/2 top-1/2 -ml-1 -mt-1 w-2 h-2 rounded-full"
+                  style={{ backgroundColor: i % 2 ? mode.secondaryPathColor : mode.primaryPathColor }}
+                  initial={{ x: 0, y: 0, scale: 1, opacity: 0.95 }}
+                  animate={{
+                    x: Math.cos(angle) * 150,
+                    y: Math.sin(angle) * 150,
+                    scale: 0.2,
+                    opacity: 0,
+                  }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                />
+              );
+            })}
+          </div>
+        )}
 
         {/* Expanding Routing Ripple on Click / Mode Switch */}
         <AnimatePresence mode="popLayout">
@@ -213,7 +258,7 @@ export function InteractiveRoutingStar({
             viewBox="0 0 120 120"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full overflow-visible"
+            className="star-float w-full h-full overflow-visible"
             aria-hidden="true"
           >
             {/* Subtle luminous core trace visible when hovering or switching routes */}

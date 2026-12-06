@@ -3,7 +3,7 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { SiteCopy } from '../lib/i18n';
 import { joinEarlyAccess, loadJoinedEmail, saveJoinedEmail } from '../lib/earlyAccess';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { validateWaitlistEmail } from '../lib/waitlist';
 
 interface EarlyAccessFormProps {
@@ -34,7 +34,7 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
 
     setError(null);
     setIsSubmitting(true);
-    const result = await joinEarlyAccess(supabase, check.normalizedEmail);
+    const result = await joinEarlyAccess(await getSupabase(), check.normalizedEmail);
     setIsSubmitting(false);
 
     if (result !== 'joined') {
@@ -113,6 +113,7 @@ export function EarlyAccessForm({ inputRef, copy }: EarlyAccessFormProps) {
             </label>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-xl bg-[#F5F1EA]/[0.05] border border-[#F5F1EA]/16 focus-within:border-[#FF925C]/80 focus-within:bg-[#F5F1EA]/[0.07] transition-all duration-150">
               <input
+                onFocus={() => void getSupabase()}
                 ref={inputRef}
                 id="early-access-email"
                 name="email"
