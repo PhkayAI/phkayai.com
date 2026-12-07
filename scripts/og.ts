@@ -57,7 +57,7 @@ const cards: Card[] = [
     kicker: 'ABOUT PHKAY',
     line1: 'A guiding star for',
     line2: 'modern AI products.',
-    sub: 'AI infrastructure startup. Made in Cambodia.',
+    sub: 'AI infrastructure startup. Built in Cambodia.',
   },
 ];
 

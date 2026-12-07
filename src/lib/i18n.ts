@@ -216,7 +216,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       pillar2Title: 'Built for global adoption',
       pillar2Body:
         'We partner with ambitious product teams, technology enterprises, and investors shaping practical AI infrastructure from Southeast Asia to the world.',
-      origin: 'Made in Cambodia',
+      origin: 'Built in Cambodia 🇰🇭',
       primaryAction: 'Partner with Us',
       secondaryAction: 'Request Early Access',
     },
@@ -240,7 +240,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       errorMessageShort: 'Share a short note (at least 10 characters) so we can reply.',
     },
     footer: {
-      origin: 'Made in Cambodia',
+      origin: 'Built in Cambodia 🇰🇭',
       about: 'About',
       github: 'GitHub',
       home: 'Home',
@@ -478,7 +478,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       pillar2Title: 'រចនាសម្រាប់ទីផ្សារសកល',
       pillar2Body:
         'យើងស្វាគមន៍កិច្ចសហការជាមួយក្រុមហ៊ុនបច្ចេកវិទ្យា ដៃគូអាជីវកម្ម និងអ្នកវិនិយោគ ដើម្បីជំរុញហេដ្ឋារចនាសម្ព័ន្ធ AI ពីអាស៊ីអាគ្នេយ៍ទៅកាន់ពិភពលោក',
-      origin: 'បង្កើតនៅកម្ពុជា',
+      origin: 'បង្កើតនៅកម្ពុជា 🇰🇭',
       primaryAction: 'សហការជាមួយយើង',
       secondaryAction: 'ស្នើសុំប្រើមុន',
     },
@@ -502,7 +502,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       errorMessageShort: 'សូមសរសេរសារខ្លីយ៉ាងតិច ១០ តួអក្សរ ដើម្បីឱ្យយើងអាចឆ្លើយតបបាន',
     },
     footer: {
-      origin: 'បង្កើតនៅកម្ពុជា',
+      origin: 'បង្កើតនៅកម្ពុជា 🇰🇭',
       about: 'អំពីយើង',
       github: 'GitHub',
       home: 'ទំព័រដើម',
