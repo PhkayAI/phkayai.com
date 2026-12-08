@@ -92,6 +92,12 @@ export default function App() {
     setContent('meta[property="og:title"]', meta.title);
     setContent('meta[property="og:description"]', meta.description);
     setContent('meta[property="og:url"]', meta.canonical);
+    setContent('meta[property="og:image"]', meta.ogImage);
+    setContent('meta[property="og:image:alt"]', meta.ogImageAlt);
+    setContent('meta[name="twitter:title"]', meta.title);
+    setContent('meta[name="twitter:description"]', meta.description);
+    setContent('meta[name="twitter:image"]', meta.ogImage);
+    setContent('meta[name="twitter:image:alt"]', meta.ogImageAlt);
   }, [locale, aboutOpen]);
 
   const handleCycleMode = useCallback(() => {

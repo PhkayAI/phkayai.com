@@ -12,7 +12,7 @@ test('every page has a distinct title, a sane description and a self-canonical U
       assert.ok(meta.title.length <= 60, `title too long: ${meta.title}`);
       assert.ok(meta.description.length >= 100 && meta.description.length <= 160, meta.description);
     }
-    assert.equal(meta.canonical, `https://phkayai.com${route.path}`);
+    assert.equal(meta.canonical, `https://www.phkayai.com${route.path}`);
     assert.ok(meta.canonical.endsWith('/'));
   }
   assert.equal(titles.size, PAGES.length);

@@ -1,6 +1,7 @@
 import { COPY, SITE_META, type Locale } from './i18n';
 
-export const SITE_URL = `https://${SITE_META.domain}`;
+// The apex domain 308-redirects to www, so www is the canonical origin.
+export const SITE_URL = `https://www.${SITE_META.domain}`;
 
 export type PageId = 'home' | 'about';
 

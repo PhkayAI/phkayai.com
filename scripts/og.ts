@@ -111,17 +111,4 @@ export async function generateOgImages(distDir: string): Promise<void> {
     fs.writeFileSync(path.join(out, `${card.file}.png`), png);
     fs.writeFileSync(path.join(out, `${card.file}-km.png`), png);
   }
-
-  // Square brand icons (logo for JSON-LD, apple-touch-icon, PWA).
-  const iconNode = (size: number): Node =>
-    h(
-      'div',
-      { style: { width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', background: INK } },
-      star(Math.round(size * 0.62)),
-    );
-  for (const [name, size] of [['icon-512.png', 512], ['apple-touch-icon.png', 180]] as const) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const svg = await satori(iconNode(size) as any, { width: size, height: size, fonts });
-    fs.writeFileSync(path.join(distDir, name), new Resvg(svg).render().asPng());
-  }
 }

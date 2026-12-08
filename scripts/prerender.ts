@@ -48,6 +48,7 @@ function headBlock(route: PageRoute): string {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(m.ogImageAlt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:site" content="${SITE_META.twitterHandle}" />`,
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
     `<meta name="twitter:image" content="${m.ogImage}" />`,

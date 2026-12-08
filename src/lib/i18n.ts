@@ -119,6 +119,8 @@ export const SITE_META = {
   domain: 'phkayai.com',
   email: 'hi@phkayai.com',
   githubUrl: 'https://github.com/PhkayAI',
+  // Replace with the brand's real X handle once the account is live.
+  twitterHandle: '@chea_sombo',
 } as const;
 
 export const COPY: Record<Locale, SiteCopy> = {
