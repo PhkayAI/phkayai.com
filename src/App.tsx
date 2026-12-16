@@ -354,7 +354,11 @@ export default function App() {
       </Suspense>
 
       {/* Quiet Centered Footer — Organized Brand, Year, Origin & Crucial Links */}
-      <footer className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-5 border-t border-[#F5F1EA]/12 flex flex-col lg:flex-row items-center justify-center gap-y-2.5 lg:gap-x-6 text-xs text-[#F5F1EA]/65 text-center">
+      <footer className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-5 flex flex-col lg:flex-row items-center justify-center gap-y-2.5 lg:gap-x-6 text-xs text-[#F5F1EA]/65 text-center">
+        <span
+          aria-hidden="true"
+          className="absolute top-0 inset-x-5 sm:inset-x-8 lg:inset-x-12 xl:inset-x-14 h-px bg-[#F5F1EA]/12"
+        />
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
           <span className="font-khmer text-sm text-[#FF925C]" lang="km">
             {SITE_META.brandKhmer}
@@ -461,7 +465,7 @@ export default function App() {
           <span>{copy.footer.share}:</span>
           {[
             ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`],
-            ['X', `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(getPageMeta(currentRoute).title)}`],
+            ['X', `https://x.com/intent/post?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(getPageMeta(currentRoute).title)}`],
             ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`],
           ].map(([label, href]) => (
             <a
