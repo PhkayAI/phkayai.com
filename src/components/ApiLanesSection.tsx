@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
 import { CopyStatus, useCopy } from './CopyButton';
+import { useLocale } from '../lib/locale';
 import {
   API_LANES,
   tokenizeCurl,
@@ -28,6 +29,7 @@ const PAUSE_MS = 1000;
 const SWITCH_FADE_MS = 180;
 
 export function ApiLanesSection() {
+  const { copy } = useLocale();
   const [activeLaneId, setActiveLaneId] = useState<ApiLaneId>('chat');
   const [displayedLaneId, setDisplayedLaneId] = useState<ApiLaneId>('chat');
   const [switching, setSwitching] = useState(false);
@@ -210,11 +212,8 @@ export function ApiLanesSection() {
           aria-labelledby="apis-title"
         >
           <div className="section-heading">
-              <h2 id="apis-title">Keep the API format you use.</h2>
-              <p>
-                Phkay exposes native JSON and SSE lanes. It does not translate
-                one provider protocol into another.
-              </p>
+              <h2 id="apis-title">{copy.apiLanes.title}</h2>
+              <p>{copy.apiLanes.description}</p>
             </div>
 
             <Tabs
@@ -232,7 +231,7 @@ export function ApiLanesSection() {
               className="api-layout"
             >
               <TabsList
-                aria-label="Supported API endpoints"
+                aria-label={copy.apiLanes.endpointsAria}
                 className="lane-list !grid !h-auto !w-full !items-stretch !justify-stretch bg-transparent p-0"
               >
                 {API_LANES.map((lane) => (
@@ -242,13 +241,13 @@ export function ApiLanesSection() {
                     className="flex !h-auto !w-full flex-col !items-start !justify-start gap-1.5 rounded-[9px] border border-border bg-card px-[17px] py-[15px] text-left whitespace-normal transition-colors hover:border-input hover:bg-hover data-active:border-faint data-active:bg-secondary data-active:text-foreground dark:data-active:border-faint dark:data-active:bg-secondary"
                   >
                     <span className="font-heading text-[15px] font-semibold text-foreground">
-                      {lane.title}
+                      {copy.apiLanes.lanes[lane.id].title}
                     </span>
                     <code className="font-mono text-[11px] text-ember">
                       {lane.endpoint}
                     </code>
                     <span className="text-[13px] font-normal text-muted-foreground">
-                      {lane.subtitle}
+                      {copy.apiLanes.lanes[lane.id].subtitle}
                     </span>
                   </TabsTrigger>
                 ))}
@@ -261,7 +260,7 @@ export function ApiLanesSection() {
                     <span />
                     <span />
                   </span>
-                  <span className="code-window-title">{activeLane.title}</span>
+                  <span className="code-window-title">{copy.apiLanes.lanes[activeLane.id].title}</span>
                   <div className="flex items-center justify-end gap-2">
                     <span className="code-window-language" aria-hidden="true">
                       bash
@@ -271,7 +270,7 @@ export function ApiLanesSection() {
                       variant="ghost"
                       size="xs"
                       onClick={handleCopy}
-                      aria-label="Copy curl snippet"
+                      aria-label={copy.apiLanes.copyAria}
                       className="h-6 px-1.5 text-[11px] text-[#b8b8b8] hover:bg-white/10 hover:text-white"
                     >
                       {copyStatus === 'copied' ? (
@@ -283,7 +282,7 @@ export function ApiLanesSection() {
                             className="size-3 text-[#69d69a]"
                             aria-hidden="true"
                           />
-                          <span>Copied</span>
+                          <span>{copy.apiLanes.copied}</span>
                         </>
                       ) : (
                         <>
@@ -294,12 +293,14 @@ export function ApiLanesSection() {
                             className="size-3"
                             aria-hidden="true"
                           />
-                          <span>Copy</span>
+                          <span>{copy.apiLanes.copy}</span>
                         </>
                       )}
                     </Button>
                     <CopyStatus
                       status={copyStatus}
+                      copiedMessage={copy.apiLanes.copied}
+                      blockedMessage={copy.apiLanes.copyBlocked}
                       className="max-w-[220px] text-right text-[10px] leading-tight text-[#ffb184]"
                     />
                   </div>
@@ -322,10 +323,7 @@ export function ApiLanesSection() {
               </figure>
             </Tabs>
 
-          <p className="section-note">
-            Replace the example values with your gateway URL, issued key and an
-            available model. The model list is scoped to the key.
-          </p>
+          <p className="section-note">{copy.apiLanes.note}</p>
         </section>
       </div>
     </div>

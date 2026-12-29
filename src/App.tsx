@@ -20,11 +20,15 @@ import { StarfieldCanvas } from './components/StarfieldCanvas';
 import { UsageAndFaqSection } from './components/UsageAndFaqSection';
 import { useLandingControls } from './hooks/useLandingControls';
 import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
+import { COPY } from './lib/i18n';
+import { localizedPath, useLocale } from './lib/locale';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const landingStatus = useLandingControls();
+  const { copy, locale, switchLocale } = useLocale();
+  const otherLocale = locale === 'en' ? 'km' : 'en';
   const requestStackRef = useRef<HTMLDivElement | null>(null);
   const requestPinRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLElement | null>(null);
@@ -93,14 +97,26 @@ export default function App() {
       <div className="site-header-shell">
         <div className="page-shell">
           <header className="site-header">
-            <a className="brand" href="#" aria-label="Phkay home">
+            <a className="brand" href="#" aria-label={copy.nav.homeAria}>
               <PhkayMark className="brand-mark" />
               <span>Phkay</span>
             </a>
 
-            <nav className="site-nav" aria-label="Main navigation">
-              <a href="#about">Models</a>
-              <a href="#docs">Pricing</a>
+            <nav className="site-nav" aria-label={copy.nav.mainNavAria}>
+              <a href="#about">{copy.nav.models}</a>
+              <a href="#docs">{copy.nav.pricing}</a>
+              <a
+                href={`${localizedPath(otherLocale, window.location.pathname)}${window.location.search}${window.location.hash}`}
+                hrefLang={otherLocale}
+                lang={otherLocale}
+                aria-label={copy.switchLanguageAria}
+                onClick={(event) => {
+                  event.preventDefault();
+                  switchLocale(otherLocale);
+                }}
+              >
+                {COPY[otherLocale].localeLabel}
+              </a>
               <LandingAuthButton
                 status={landingStatus}
                 action="signin"
@@ -119,15 +135,12 @@ export default function App() {
           <div className="hero-layout">
             <div className="hero-content">
               <h1 id="hero-title">
-                One API.{' '}
+                {copy.hero.headlineLine1}{' '}
                 <br />
-                More ways <span>to build.</span>
+                {copy.hero.headlinePrefix}
+                <span>{copy.hero.headlineAccent}</span>
               </h1>
-              <p className="hero-copy">
-                Phkay connects teams and products to leading AI models through a
-                single, reliable platform—optimizing speed, cost, and uptime as
-                your business scales.
-              </p>
+              <p className="hero-copy">{copy.hero.description}</p>
 
               <div className="hero-actions">
                 <LandingAuthButton
@@ -142,7 +155,7 @@ export default function App() {
                   render={<a href="#apis" />}
                   className="px-4 font-medium text-foreground hover:bg-white/5 hover:text-foreground"
                 >
-                  Read API docs
+                  {copy.hero.readApiDocs}
                 </Button>
               </div>
             </div>
@@ -154,7 +167,7 @@ export default function App() {
             <div
               className="provider-marquee"
               role="group"
-              aria-label="Featured AI providers"
+              aria-label={copy.hero.providersAria}
             >
               <div className="provider-track">
                 {[0, 1].map((dup) => (
@@ -210,37 +223,28 @@ export default function App() {
             <div className="page-shell">
               <section
                 className="about agentic agentic-details"
-                aria-label="Agentic platform details"
+                aria-label={copy.agentic.sectionAria}
               >
               <div className="agentic-row model-row">
                 <div className="agentic-copy">
-                  <h3>One gateway for <span className="whitespace-nowrap">multi-model</span> agents</h3>
-                  <p>
-                    Choose an agent role to see which model handles the
-                    task and how Phkay routes it through one gateway.
-                  </p>
+                  <h3>{copy.agentic.rows.models.title}</h3>
+                  <p>{copy.agentic.rows.models.body}</p>
                 </div>
                 <AgentStarMesh />
               </div>
 
               <div className="agentic-row guard-row">
                 <div className="agentic-copy">
-                  <h3>Enforce spend and scope before execution</h3>
-                  <p>
-                    Adjust the safeguards to see which requests Phkay
-                    blocks before calling a model.
-                  </p>
+                  <h3>{copy.agentic.rows.guards.title}</h3>
+                  <p>{copy.agentic.rows.guards.body}</p>
                 </div>
                 <PreflightSimulator />
               </div>
 
               <div className="agentic-row audit-row">
                 <div className="agentic-copy">
-                  <h3>Audit every tool call, store zero prompts</h3>
-                  <p>
-                    Track timing, tokens, and cost from the first access
-                    check to the final response. Prompt content stays out of the trace.
-                  </p>
+                  <h3>{copy.agentic.rows.audit.title}</h3>
+                  <p>{copy.agentic.rows.audit.body}</p>
                 </div>
                 <AgentTrace />
               </div>

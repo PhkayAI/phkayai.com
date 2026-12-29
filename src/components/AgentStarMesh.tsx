@@ -3,42 +3,41 @@ import { FolderSearchIcon, RefreshCwIcon, Route01Icon, Wrench01Icon } from '@hug
 import { demoModels } from '../lib/demoModels';
 import { PhkayMark, ProviderIcon } from './ProviderIcons';
 import { TrafficLine, useWorkflowCycle } from './WorkflowPlayback';
+import { useLocale } from '../lib/locale';
 
 const routes = [
   {
-    id: 'planner', name: 'Planner', icon: Route01Icon,
+    id: 'planner', icon: Route01Icon,
     model: demoModels.opus.name, provider: 'anthropic', company: 'Anthropic',
-    task: 'Break the request into steps and choose the next action.',
   },
   {
-    id: 'router', name: 'Tools', icon: Wrench01Icon,
+    id: 'router', icon: Wrench01Icon,
     model: demoModels.gpt.name, provider: 'openai', company: 'OpenAI',
-    task: 'Choose an available tool and prepare its arguments.',
   },
   {
-    id: 'context', name: 'Context', icon: FolderSearchIcon,
+    id: 'context', icon: FolderSearchIcon,
     model: demoModels.gemini.name, provider: 'gemini', company: 'Google',
-    task: 'Read the repository and identify relevant files.',
   },
   {
-    id: 'failover', name: 'Failover', icon: RefreshCwIcon,
+    id: 'failover', icon: RefreshCwIcon,
     model: demoModels.sonnet.name, provider: 'anthropic', company: 'Anthropic',
-    task: 'Retry the request when the primary model is unavailable.',
   },
 ] as const;
 
 export function AgentStarMesh() {
+  const { copy } = useLocale();
   const { board, moving, frame, setFrame } = useWorkflowCycle(routes.length, 3600);
   const route = routes[frame];
+  const routeCopy = copy.modelMap.routes[route.id];
 
   return (
-    <figure className="workflow model-map" ref={board} data-mesh-board aria-label="Agent routes">
+    <figure className="workflow model-map" ref={board} data-mesh-board aria-label={copy.modelMap.boardAria}>
       <div className="model-roles">
-        {routes.map(({ id, name, icon }, i) => (
+        {routes.map(({ id, icon }, i) => (
           <button key={id} type="button" className="workflow-node" data-mesh-card={id}
             aria-pressed={frame === i} onClick={() => setFrame(i)}>
             <HugeiconsIcon icon={icon} size={18} strokeWidth={1.7} aria-hidden="true" />
-            <strong>{name}</strong>
+            <strong>{copy.modelMap.routes[id].name}</strong>
           </button>
         ))}
       </div>
@@ -62,7 +61,7 @@ export function AgentStarMesh() {
             ))}
           </div>
         </div>
-        <p>{route.task}</p>
+        <p>{routeCopy.task}</p>
       </figcaption>
     </figure>
   );

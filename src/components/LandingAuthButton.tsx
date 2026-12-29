@@ -3,6 +3,7 @@ import {
   buildConsoleAuthUrl,
   type LandingStatus,
 } from '../lib/landingControls';
+import { useLocale } from '../lib/locale';
 
 interface LandingAuthButtonProps {
   status: LandingStatus;
@@ -22,6 +23,7 @@ export function LandingAuthButton({
   action,
   placement,
 }: LandingAuthButtonProps) {
+  const { copy } = useLocale();
   const isHeader = placement === 'header';
   const variant = isHeader ? 'outline' : 'default';
   const size = isHeader ? 'default' : 'lg';
@@ -45,7 +47,7 @@ export function LandingAuthButton({
         disabled
         className={className}
       >
-        Coming Soon
+        {copy.nav.comingSoon}
       </Button>
     );
   }
@@ -58,7 +60,7 @@ export function LandingAuthButton({
       render={<a href={href} />}
       className={className}
     >
-      {isHeader ? 'Sign in' : 'Get started'}
+      {isHeader ? copy.nav.signIn : copy.nav.getStarted}
     </Button>
   );
 }

@@ -12,14 +12,16 @@ import {
 import { AGENT_TRACE_STEPS, type AgentTraceStep } from '../lib/phkayLogic';
 import { usePrefersReducedMotion } from '../lib/use-prefers-reduced-motion';
 import { ProviderIcon } from './ProviderIcons';
+import { useLocale } from '../lib/locale';
 
 type PreviewProps = { step: AgentTraceStep };
 
 function AccessChecks({ step }: PreviewProps) {
+  const { copy } = useLocale();
   const checks = [
-    ['API key', step.target],
-    ['Budget', step.details.budgetHold],
-    ['Access scope', 'workspace:prod'],
+    [copy.agentTrace.checks.apiKey, step.target],
+    [copy.agentTrace.checks.budget, copy.agentTrace.stepValues[step.id]?.budgetHold ?? step.details.budgetHold],
+    [copy.agentTrace.checks.accessScope, 'workspace:prod'],
   ];
   return (
     <ul className="audit-checks">
@@ -35,30 +37,33 @@ function AccessChecks({ step }: PreviewProps) {
 }
 
 function TaskPlan({ step }: PreviewProps) {
+  const { copy } = useLocale();
   return (
     <div className="audit-plan">
       <div className="audit-model"><ProviderIcon provider="anthropic" />{step.target}</div>
       <ol>
-        <li data-action>Analyze the request</li>
-        <li data-action>Select the repository</li>
-        <li data-action>Prepare <code>search_symbols()</code></li>
+        <li data-action>{copy.agentTrace.planActions.analyze}</li>
+        <li data-action>{copy.agentTrace.planActions.selectRepo}</li>
+        <li data-action>{copy.agentTrace.planActions.prepare} <code>search_symbols()</code></li>
       </ol>
     </div>
   );
 }
 
 function SearchTerminal({ step }: PreviewProps) {
+  const { copy } = useLocale();
   return (
     <div className="audit-terminal">
       <div>{step.target}</div>
       <div><HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /><span>search_symbols()</span></div>
-      <div data-action>Read-only sandbox</div>
-      <div data-action>{step.details.breakdown[1].value}</div>
+      <div data-action>{copy.agentTrace.readOnlySandbox}</div>
+      <div data-action>{copy.agentTrace.stepValues[step.id]?.matchedFiles ?? step.details.breakdown[1].value}</div>
     </div>
   );
 }
 
 function Delivery({ step }: PreviewProps) {
+  const { copy } = useLocale();
   const input = parseInt(step.details.breakdown[0].value, 10);
   return (
     <div className="audit-delivery">
@@ -67,21 +72,21 @@ function Delivery({ step }: PreviewProps) {
         <span style={{ width: `${input / step.tokens * 100}%` }} />
       </div>
       <div className="audit-usage" data-action>
-        <span>{input} input</span>
-        <span>{step.tokens - input} output</span>
+        <span>{copy.agentTrace.input(input)}</span>
+        <span>{copy.agentTrace.output(step.tokens - input)}</span>
       </div>
       <div className="audit-delivered" data-action>
-        <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2} aria-hidden="true" />Response delivered
+        <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2} aria-hidden="true" />{copy.agentTrace.delivered}
       </div>
     </div>
   );
 }
 
 const stages = [
-  { title: 'Access gateway', icon: ShieldCheckIcon, Preview: AccessChecks },
-  { title: 'Planner agent', icon: GitBranchIcon, Preview: TaskPlan },
-  { title: 'Repository search', icon: SquareTerminalIcon, Preview: SearchTerminal },
-  { title: 'Response agent', icon: SendIcon, Preview: Delivery },
+  { icon: ShieldCheckIcon, Preview: AccessChecks },
+  { icon: GitBranchIcon, Preview: TaskPlan },
+  { icon: SquareTerminalIcon, Preview: SearchTerminal },
+  { icon: SendIcon, Preview: Delivery },
 ];
 
 function Handoff({ turn }: { turn: boolean }) {
@@ -124,6 +129,7 @@ function animateHandoff(sequence: gsap.core.Timeline, link: Element) {
 }
 
 export function AgentTrace() {
+  const { copy } = useLocale();
   const grid = useRef<HTMLOListElement>(null);
   const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
@@ -167,9 +173,10 @@ export function AgentTrace() {
 
   return (
     <figure className="audit-trace" data-trace>
-      <ol className="audit-grid" ref={grid} aria-label="Agent execution trace">
-        {stages.map(({ title, icon, Preview }, i) => {
+      <ol className="audit-grid" ref={grid} aria-label={copy.agentTrace.figureAria}>
+        {stages.map(({ icon, Preview }, i) => {
           const step = AGENT_TRACE_STEPS[i];
+          const title = copy.agentTrace.stages[i];
           return (
             <li key={step.id} className="audit-panel" data-active={!reduced && active === i}>
               <div className="audit-heading">
@@ -180,7 +187,7 @@ export function AgentTrace() {
               <div className="audit-preview"><Preview step={step} /></div>
               <div className="audit-footer">
                 <span>{step.latencyMs} ms</span>
-                <span>{step.tokens} tokens</span>
+                <span>{step.tokens} {copy.agentTrace.tokensLabel}</span>
                 <span>{step.details.settledCost}</span>
               </div>
               {i < stages.length - 1 && <Handoff turn={i === 1} />}

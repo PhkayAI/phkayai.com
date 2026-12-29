@@ -47,17 +47,10 @@ const en = COPY.en;
 const cards: Card[] = [
   {
     file: 'home',
-    kicker: `${en.hero.eyebrowPrimary} / ${en.hero.eyebrowSecondary}`,
+    kicker: 'AI GATEWAY / AGENT PLATFORM',
     line1: en.hero.headlineLine1,
-    line2: en.hero.headlineLine2,
-    sub: 'One API for leading AI models. Smart routing, failover and budget control.',
-  },
-  {
-    file: 'about',
-    kicker: 'ABOUT PHKAY',
-    line1: 'A guiding star for',
-    line2: 'modern AI products.',
-    sub: 'AI infrastructure startup. Built in Cambodia.',
+    line2: `${en.hero.headlinePrefix}${en.hero.headlineAccent}`,
+    sub: en.seo.homeDescription,
   },
 ];
 

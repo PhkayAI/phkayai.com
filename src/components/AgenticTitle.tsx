@@ -1,28 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
-
-const LINES = [
-  'One agentic',
-  'platform on one',
-  'clean gateway.',
-];
-const TITLE = LINES.join(' ');
-const ACCENT_WORDS = ['agentic', 'platform', 'gateway'];
+import { useLocale } from '@/src/lib/locale';
 
 const TYPE_MS = 2800;
 const HOLD_MS = 4200;
 const ERASE_MS = 1000;
 const PAUSE_MS = 1200;
 
-function isAccentChar(line: string, index: number) {
+function isAccentChar(
+  line: string,
+  index: number,
+  accentWords: readonly string[],
+) {
   const lower = line.toLowerCase();
-  return ACCENT_WORDS.some((word) => {
-    const start = lower.indexOf(word);
+  return accentWords.some((word) => {
+    const start = lower.indexOf(word.toLowerCase());
     return start >= 0 && index >= start && index < start + word.length;
   });
 }
 
 export function AgenticTitle() {
+  const { copy } = useLocale();
+  const lines = copy.agentic.titleLines;
+  const accentWords = copy.agentic.accentWords;
+  const title = lines.join(' ');
   const fitRef = useRef<HTMLHeadingElement | null>(null);
   const measureRef = useRef<HTMLSpanElement | null>(null);
   const [fontSize, setFontSize] = useState(64);
@@ -56,13 +57,13 @@ export function AgenticTitle() {
       if (availableWidth <= 0 || availableHeight <= 0) return;
 
       const nextFont = Number(
-        (availableHeight / (LINES.length * 0.9)).toFixed(2)
+        (availableHeight / (lines.length * 0.9)).toFixed(2)
       );
       fitEl.style.transform = 'none';
       fitEl.style.fontSize = `${nextFont}px`;
 
       let widest = 0;
-      for (const line of LINES) {
+      for (const line of lines) {
         measureEl.textContent = line;
         widest = Math.max(widest, measureEl.getBoundingClientRect().width);
       }
@@ -84,7 +85,7 @@ export function AgenticTitle() {
       document.fonts.ready.then(update).catch(() => {});
     }
     return () => ro.disconnect();
-  }, []);
+  }, [lines]);
 
   useEffect(() => {
     const el = fitRef.current;
@@ -100,7 +101,7 @@ export function AgenticTitle() {
   // Normal typewriter: characters appear one by one at a steady cadence.
   useEffect(() => {
     const totalChars =
-      LINES.reduce((sum, line) => sum + line.length, 0) + (LINES.length - 1);
+      lines.reduce((sum, line) => sum + line.length, 0) + (lines.length - 1);
     if (prefersReducedMotion) {
       setVisibleChars(totalChars);
       return;
@@ -179,14 +180,14 @@ export function AgenticTitle() {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [prefersReducedMotion, inView]);
+  }, [lines, prefersReducedMotion, inView]);
 
   let budget = visibleChars;
-  let cursorLine = LINES.length - 1;
-  let cursorChar = LINES[LINES.length - 1].length;
+  let cursorLine = lines.length - 1;
+  let cursorChar = lines[lines.length - 1].length;
   let cursorSet = false;
 
-  const layouts = LINES.map((line, lineIndex) => {
+  const layouts = lines.map((line, lineIndex) => {
     const visibleInLine = Math.max(0, Math.min(line.length, budget));
     if (!cursorSet && budget <= line.length) {
       cursorLine = lineIndex;
@@ -209,7 +210,7 @@ export function AgenticTitle() {
         transformOrigin: 'left center',
       }}
     >
-      <span className="sr-only">{TITLE}</span>
+      <span className="sr-only">{title}</span>
       <span className="agentic-title-measure" ref={measureRef} aria-hidden="true" />
       <span className="agentic-title-lines" aria-hidden="true">
         {layouts.map(({ line, lineIndex, visibleInLine }) => (
@@ -222,7 +223,7 @@ export function AgenticTitle() {
                 <span
                   className={`agentic-title-char${
                     charIndex < visibleInLine ? ' is-visible' : ''
-                  }${isAccentChar(line, charIndex) ? ' is-accent' : ''}`}
+                  }${isAccentChar(line, charIndex, accentWords) ? ' is-accent' : ''}`}
                 >
                   {char}
                 </span>

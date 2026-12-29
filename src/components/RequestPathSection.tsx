@@ -9,15 +9,16 @@ import {
 import { CHECK_CARDS, REQUEST_PATH_VIEWS } from '../lib/requestGraph';
 import { PhkayMark, ProviderIcon } from './ProviderIcons';
 import { TrafficLine, useWorkflowCycle } from './WorkflowPlayback';
+import { useLocale } from '../lib/locale';
 
-const checks = [
-  { icon: KeyRoundIcon, short: 'Key access', detail: 'Verify the key’s workspace permissions.' },
-  { icon: CheckListIcon, short: 'Models', detail: 'Check the model against the key’s allowlist.' },
-  { icon: GaugeIcon, short: 'Rate limits', detail: 'Check the request and token limits.' },
-  { icon: CircleDollarSignIcon, short: 'Budget', detail: 'Reserve the estimated cost of the request.' },
+const checkIcons = [
+  KeyRoundIcon,
+  CheckListIcon,
+  GaugeIcon,
+  CircleDollarSignIcon,
 ];
 const runs = REQUEST_PATH_VIEWS.live.cards;
-const dispatch = checks.length;
+const dispatch = checkIcons.length;
 const stages = dispatch + 1;
 const stageMs = 1700;
 
@@ -35,35 +36,39 @@ const outputs = [
 ];
 
 export function RequestPathSection() {
+  const { copy } = useLocale();
+  const checks = copy.requestPath.checks;
   const { board, frame, setFrame, moving } = useWorkflowCycle(stages * runs.length, stageMs);
   const stage = frame % stages;
   const route = Math.floor(frame / stages);
   const run = runs[route];
+  const runCopy = copy.requestPath.runs[run.id] ?? run;
 
   return (
     <div className="about-shell">
       <div className="page-shell">
         <section className="about agentic-row rp-section" id="request-path" aria-labelledby="request-path-title">
           <div className="agentic-copy">
-            <h2 id="request-path-title">Every request follows one clear path.</h2>
-            <p>Phkay checks key permissions, model access, rate limits and budget before routing a request to its model.</p>
+            <h2 id="request-path-title">{copy.requestPath.title}</h2>
+            <p>{copy.requestPath.description}</p>
           </div>
-          <figure className="workflow rp-board" ref={board} data-testid="request-path-board">
+          <figure className="workflow rp-board" ref={board} data-testid="request-path-board" aria-label={copy.requestPath.boardAria}>
             <div className="rp-network">
               <div className="rp-rail">
                 {CHECK_CARDS.map((card, i) => {
-                  const { icon, short } = checks[i];
+                  const check = checks[i];
+                  const Icon = checkIcons[i];
                   return (
                     <button key={card.id} type="button" className="workflow-node"
-                      data-testid={`rp-check-${card.id}`} aria-label={card.name} aria-pressed={stage === i}
+                      data-testid={`rp-check-${card.id}`} aria-label={check.name} aria-pressed={stage === i}
                       onClick={() => setFrame(route * stages + i)}>
                       {stage > i
                         ? <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2} className="rp-pass" aria-hidden="true" />
-                        : <HugeiconsIcon icon={icon} size={15} strokeWidth={1.7} aria-hidden="true" />}
+                        : <HugeiconsIcon icon={Icon} size={15} strokeWidth={1.7} aria-hidden="true" />}
                       <span>
-                        <strong className="rp-long">{card.name}</strong>
-                        <strong className="rp-short">{short}</strong>
-                        <small>{card.sub}</small>
+                        <strong className="rp-long">{check.name}</strong>
+                        <strong className="rp-short">{check.short}</strong>
+                        <small>{check.sub}</small>
                       </span>
                     </button>
                   );
@@ -81,19 +86,22 @@ export function RequestPathSection() {
                 <PhkayMark className="rp-mark" />
               </div>
               <div className="rp-rail rp-runs">
-                {runs.map((card, i) => (
-                  <button key={card.id} type="button" className="workflow-node"
-                    data-testid={`rp-run-${card.id}`} aria-pressed={route === i && stage === dispatch}
-                    onClick={() => setFrame(i * stages + dispatch)}>
-                    <ProviderIcon provider={card.provider} />
-                    <span><strong>{card.name}</strong><small>{card.model}</small></span>
-                  </button>
-                ))}
+                {runs.map((card, i) => {
+                  const runCopy = copy.requestPath.runs[card.id] ?? card;
+                  return (
+                    <button key={card.id} type="button" className="workflow-node"
+                      data-testid={`rp-run-${card.id}`} aria-pressed={route === i && stage === dispatch}
+                      onClick={() => setFrame(i * stages + dispatch)}>
+                      <ProviderIcon provider={card.provider} />
+                      <span><strong>{runCopy.name}</strong><small>{card.model}</small></span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <figcaption className="rp-caption">
-              <strong>{run.name}</strong>
-              <span>{stage === dispatch ? `${run.model} · ${run.status}` : checks[stage].detail}</span>
+              <strong>{runCopy.name}</strong>
+              <span>{stage === dispatch ? `${run.model} · ${runCopy.status}` : checks[stage].detail}</span>
             </figcaption>
           </figure>
         </section>

@@ -1,4 +1,5 @@
 import { demoModels } from './demoModels';
+import { COPY, type Locale } from './i18n';
 
 export type GuardKey = 'allow' | 'cap' | 'sandbox' | 'logs';
 export type RunScenarioId = 'research' | 'unlisted' | 'runaway' | 'tool';
@@ -56,19 +57,20 @@ export const RUN_SCENARIOS: RunScenario[] = [
 
 export function evaluateGuardrails(
   run: RunScenarioId,
-  guards: GuardState
+  guards: GuardState,
+  locale: Locale = 'en'
 ): GuardVerdict {
+  const verdicts = COPY[locale].preflight.verdicts;
   const buildNote = (capSpecial: boolean) =>
-    (capSpecial ? 'Cap decision logged' : 'Decision logged') +
-    (guards.logs ? ' · prompt payload discarded' : ' · prompt payload kept');
+    `${capSpecial ? verdicts.capLogged : verdicts.decisionLogged} · ${
+      guards.logs ? verdicts.payloadDiscarded : verdicts.payloadKept
+    }`;
 
   if (run === 'research') {
     return {
       pass: true,
-      title: 'Cleared pre-flight',
-      body: guards.cap
-        ? 'Hold of $0.31 fits the $1.00 per-run cap — sandbox and allowlist checks passed.'
-        : 'No run cap set — hold of $0.31 applies with sandbox and allowlist checks passed.',
+      title: verdicts.clearedTitle,
+      body: guards.cap ? verdicts.researchWithCap : verdicts.researchNoCap,
       note: buildNote(false),
     };
   }
@@ -78,14 +80,14 @@ export function evaluateGuardrails(
       ? {
           pass: false,
           blockedBy: 'allow',
-          title: 'Blocked pre-flight',
-          body: `${demoModels.gemini.name} is not on this key's model allowlist.`,
+          title: verdicts.blockedTitle,
+          body: verdicts.unlistedBlocked(demoModels.gemini.name),
           note: buildNote(false),
         }
       : {
           pass: true,
-          title: 'Cleared pre-flight',
-          body: 'Model allowlist is off — the unlisted model routes unchecked.',
+          title: verdicts.clearedTitle,
+          body: verdicts.unlistedCleared,
           note: buildNote(false),
         };
   }
@@ -95,14 +97,14 @@ export function evaluateGuardrails(
       ? {
           pass: false,
           blockedBy: 'cap',
-          title: 'Blocked pre-flight',
-          body: 'Estimated hold ($4.20) exceeds the $1.00 per-run budget cap.',
+          title: verdicts.blockedTitle,
+          body: verdicts.runawayBlocked,
           note: buildNote(true),
         }
       : {
           pass: true,
-          title: 'Cleared pre-flight',
-          body: 'Run cap is off — the $4.20 burst settles against workspace balance.',
+          title: verdicts.clearedTitle,
+          body: verdicts.runawayCleared,
           note: buildNote(false),
         };
   }
@@ -111,14 +113,14 @@ export function evaluateGuardrails(
     ? {
         pass: false,
         blockedBy: 'sandbox',
-        title: 'Blocked pre-flight',
-        body: 'Unscoped shell fails the active tool sandbox.',
+        title: verdicts.blockedTitle,
+        body: verdicts.toolBlocked,
         note: buildNote(false),
       }
     : {
         pass: true,
-        title: 'Cleared pre-flight',
-        body: 'Tool sandbox is off — the unscoped shell runs unguarded.',
+        title: verdicts.clearedTitle,
+        body: verdicts.toolCleared,
         note: buildNote(false),
       };
 }

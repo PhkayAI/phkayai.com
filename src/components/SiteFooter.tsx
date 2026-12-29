@@ -7,6 +7,7 @@ import { mountHeroStar } from './hero-star/hero-star';
 import { createWordmarkCloud } from './hero-star/wordmark-cloud';
 import { PhkayMark } from './ProviderIcons';
 import { StarfieldCanvas } from './StarfieldCanvas';
+import { useLocale } from '../lib/locale';
 
 function FooterWordmark() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -57,6 +58,7 @@ function FooterWordmark() {
 }
 
 export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) {
+  const { copy } = useLocale();
   return (
     <footer className="site-footer" id="docs">
       <CursorStarfield />
@@ -64,16 +66,16 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
       <div className="footer-upper">
         <div className="footer-main page-shell">
           <section className="closing-cta" aria-labelledby="closing-title">
-            <h2 id="closing-title">Ready to connect your first model?</h2>
+            <h2 id="closing-title">{copy.footer.closingTitle}</h2>
           </section>
 
-          <nav className="footer-nav" aria-label="Footer">
+          <nav className="footer-nav" aria-label={copy.footer.navAria}>
             <div className="footer-cta-column">
               <span className="brand">Phkay</span>
               <p className="footer-cta-copy">
                 {landingStatus === 'coming_soon'
-                  ? 'Phkay will be available soon.'
-                  : 'Create an account, set up a workspace, then issue a scoped key.'}
+                  ? copy.footer.comingSoon
+                  : copy.footer.registerCopy}
               </p>
               <LandingAuthButton
                 status={landingStatus}
@@ -82,15 +84,15 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
               />
             </div>
             <div>
-              <h3>Platform</h3>
-              <a href="#about">Models</a>
-              <a href="#request-path">Request path</a>
-              <a href="#usage">Usage and data</a>
+              <h3>{copy.footer.platform}</h3>
+              <a href="#about">{copy.footer.models}</a>
+              <a href="#request-path">{copy.footer.requestPath}</a>
+              <a href="#usage">{copy.footer.usageAndData}</a>
             </div>
             <div>
-              <h3>Resources</h3>
-              <a href="#apis">API documentation</a>
-              <a href="#faq">Common questions</a>
+              <h3>{copy.footer.resources}</h3>
+              <a href="#apis">{copy.footer.apiDocs}</a>
+              <a href="#faq">{copy.footer.commonQuestions}</a>
             </div>
           </nav>
         </div>
@@ -102,10 +104,10 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
       </div>
       <div className="footer-bottom-shell">
         <div className="footer-bottom page-shell">
-          <p>© 2026 Phkay</p>
+          <p>© {new Date().getFullYear()} Phkay</p>
           <div className="footer-legal">
-            <span>Term</span>
-            <span>Privacy</span>
+            <span>{copy.footer.terms}</span>
+            <span>{copy.footer.privacy}</span>
           </div>
           <p aria-hidden="true" />
         </div>

@@ -8,31 +8,9 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
+import { useLocale } from '@/src/lib/locale';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const USAGE_CARDS = [
-  {
-    title: 'Limits apply before dispatch',
-    highlight: 'before',
-    body: 'Set budgets, request and token rates, concurrency, and model allowlists at the levels your workspace needs.',
-  },
-  {
-    title: 'Choose a provider connection',
-    highlight: 'provider',
-    body: 'BYOK requests do not draw Phkay workspace credits. Platform-managed requests use workspace credits; provider terms still apply.',
-  },
-  {
-    title: 'Request records are payload-free',
-    highlight: 'payload-free',
-    body: 'Records include metadata such as route, status, latency and token usage—not prompts or request bodies. Raw metadata expires after 30 days.',
-  },
-  {
-    title: 'Each attempt is accounted for',
-    highlight: 'attempt',
-    body: 'Phkay checks each request and places a hold before dispatch, then settles from valid provider-reported usage.',
-  },
-];
 
 function renderUsageTitle(
   title: string,
@@ -59,26 +37,14 @@ function renderUsageTitle(
   );
 }
 
-const FAQ_ITEMS = [
-  {
-    id: 'convert',
-    question: 'Does Phkay convert between API formats?',
-    answer: 'No. Each request uses its selected native lane and format.',
-  },
-  {
-    id: 'prompt-privacy',
-    question:
-      'Does a payload-free Phkay record mean the provider does not receive my prompt?',
-    answer:
-      'No. The selected provider receives the request. Its data handling terms apply; Phkay request records do not store the prompt or body.',
-  },
-];
-
 export function UsageAndFaqSection() {
+  const { copy } = useLocale();
+  const usageCards = copy.usage.cards;
+  const faqItems = copy.usage.faqs;
   const storyRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [highlightTimings] = useState(() =>
-    USAGE_CARDS.map(() => ({
+    usageCards.map(() => ({
       duration: Number((3.6 + Math.random() * 2.8).toFixed(2)),
       delay: Number((-Math.random() * 6).toFixed(2)),
     }))
@@ -150,17 +116,14 @@ export function UsageAndFaqSection() {
           >
             <div className="usage-story-head">
               <div className="usage-heading-copy">
-                <h2 id="usage-title">Control usage. Know what is recorded.</h2>
-                <p>
-                  See how access, provider billing and request records work
-                  before you connect.
-                </p>
+                <h2 id="usage-title">{copy.usage.title}</h2>
+                <p>{copy.usage.description}</p>
               </div>
             </div>
 
             <div className="usage-story-stage" data-usage-stage>
               <div className="usage-story-track" data-usage-track>
-                {USAGE_CARDS.map((card, idx) => (
+                {usageCards.map((card, idx) => (
                   <article
                     key={card.title}
                     data-usage-card
@@ -186,10 +149,10 @@ export function UsageAndFaqSection() {
 
           <Accordion
             id="faq"
-            aria-label="Common questions"
+            aria-label={copy.usage.faqAria}
             className="usage-faq mt-6 grid gap-2.5"
           >
-            {FAQ_ITEMS.map((faq) => (
+            {faqItems.map((faq) => (
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
