@@ -227,8 +227,8 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'Adjust the safeguards to see which requests Phkay blocks before calling a model.',
         },
         audit: {
-          title: 'Audit every tool call, store zero prompts',
-          body: 'Track timing, tokens, and cost from the first access check to the final response. Prompt content stays out of the trace.',
+          title: 'Audit every tool call without storing content',
+          body: 'Track timing, tokens, and cost from the first access check to the final response. Under Zero Data Retention, prompts and answers stay out of every log and trace.',
         },
       },
     },
@@ -296,7 +296,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         allow: 'Model allowlist',
         cap: '$1.00 run cap',
         sandbox: 'Tool sandbox',
-        logs: 'Zero prompt logs',
+        logs: 'Zero Data Retention',
       },
       estimatedHold: 'Estimated hold',
       noRunCap: 'No run cap',
@@ -322,8 +322,8 @@ export const COPY: Record<Locale, SiteCopy> = {
           'Tool sandbox is off — the unscoped shell runs unguarded.',
         capLogged: 'Cap decision logged',
         decisionLogged: 'Decision logged',
-        payloadDiscarded: 'prompt payload discarded',
-        payloadKept: 'prompt payload kept',
+        payloadDiscarded: 'content not stored',
+        payloadKept: 'non-ZDR routes allowed',
       },
     },
     agentTrace: {
@@ -396,9 +396,9 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
         },
         {
-          title: 'Request records are payload-free',
-          highlight: 'payload-free',
-          body: 'Records include metadata such as route, status, latency and token usage—not prompts or request bodies. Raw metadata expires after 30 days.',
+          title: 'Zero Data Retention for request content',
+          highlight: 'Zero Data Retention',
+          body: 'Phkay never writes prompts, answers, files or debug bodies to disk. Records keep only metadata such as model, status, latency, tokens and cost. Raw metadata expires after 30 days.',
         },
         {
           title: 'Each attempt is accounted for',
@@ -417,9 +417,9 @@ export const COPY: Record<Locale, SiteCopy> = {
         {
           id: 'prompt-privacy',
           question:
-            'Does a payload-free Phkay record mean the provider does not receive my prompt?',
+            'With Zero Data Retention, does the provider still receive my prompt?',
           answer:
-            'No. The selected provider receives the request. Its data handling terms apply; Phkay request records do not store the prompt or body.',
+            'Yes, the provider that serves the request receives it. Phkay stores no request content, and the Privacy Policy lists how long each provider keeps it.',
         },
       ],
     },
@@ -499,8 +499,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Adjust the safeguards to see which requests Phkay blocks before calling a model.',
             },
             {
-              title: 'Audit every tool call, store zero prompts',
-              body: 'Track timing, tokens, and cost from the first access check to the final response. Prompt content stays out of the trace.',
+              title: 'Audit every tool call without storing content',
+              body: 'Track timing, tokens, and cost from the first access check to the final response. Under Zero Data Retention, prompts and answers stay out of every log and trace.',
             },
           ],
         },
@@ -541,8 +541,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
             },
             {
-              title: 'Request records are payload-free',
-              body: 'Records include metadata such as route, status, latency and token usage—not prompts or request bodies. Raw metadata expires after 30 days.',
+              title: 'Zero Data Retention for request content',
+              body: 'Phkay never writes prompts, answers, files or debug bodies to disk. Records keep only metadata such as model, status, latency, tokens and cost. Raw metadata expires after 30 days.',
             },
             {
               title: 'Each attempt is accounted for',
@@ -595,8 +595,8 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាសំណើណាដែល Phkay ទប់ស្កាត់មុនពេលហៅម៉ូដែល។',
         },
         audit: {
-          title: 'តាមដានរាល់ការហៅឧបករណ៍ រក្សាទុកសូន្យ prompt',
-          body: 'តាមដានពេលវេលា តូខឹន និងថ្លៃដើមចាប់ពីការត្រួតពិនិត្យសិទ្ធិដំបូងរហូតដល់ចម្លើយចុងក្រោយ។ មាតិកា prompt មិនត្រូវបានរក្សាទុកក្នុងកំណត់ត្រាទេ។',
+          title: 'តាមដានរាល់ការហៅឧបករណ៍ ដោយមិនរក្សាទុកមាតិកា',
+          body: 'តាមដានពេលវេលា តូខឹន និងថ្លៃដើមចាប់ពីការត្រួតពិនិត្យសិទ្ធិដំបូងរហូតដល់ចម្លើយចុងក្រោយ។ ក្រោម Zero Data Retention prompt និងចម្លើយមិនត្រូវបានរក្សាទុកក្នុងកំណត់ហេតុ ឬការតាមដានណាមួយទេ។',
         },
       },
     },
@@ -673,7 +673,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         allow: 'បញ្ជីម៉ូដែលអនុញ្ញាត',
         cap: 'កំណត់ចំណាយ $1.00',
         sandbox: 'ប្រអប់ខ្សាច់ឧបករណ៍',
-        logs: 'គ្មានកំណត់ត្រា prompt',
+        logs: 'Zero Data Retention',
       },
       estimatedHold: 'ការកក់ទុកប៉ាន់ស្មាន',
       noRunCap: 'គ្មានកំណត់ចំណាយ',
@@ -700,8 +700,8 @@ export const COPY: Record<Locale, SiteCopy> = {
           'ប្រអប់ខ្សាច់ឧបករណ៍ត្រូវបានបិទ — shell គ្មានវិសាលភាពដំណើរការដោយគ្មានការការពារ។',
         capLogged: 'បានកត់ត្រាការសម្រេចកំណត់ចំណាយ',
         decisionLogged: 'បានកត់ត្រាការសម្រេច',
-        payloadDiscarded: 'ទិន្នន័យ prompt ត្រូវបានលុបចោល',
-        payloadKept: 'ទិន្នន័យ prompt ត្រូវបានរក្សាទុក',
+        payloadDiscarded: 'មិនរក្សាទុកមាតិកា',
+        payloadKept: 'អនុញ្ញាតផ្លូវដែលមិនមែន ZDR',
       },
     },
     agentTrace: {
@@ -774,9 +774,9 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
         },
         {
-          title: 'កំណត់ត្រាសំណើគ្មានទិន្នន័យមាតិកា',
-          highlight: 'គ្មានទិន្នន័យមាតិកា',
-          body: 'កំណត់ត្រារួមមានទិន្នន័យមេតា ដូចជាផ្លូវ ស្ថានភាព ភាពយឺត និងការប្រើតូខឹន—មិនមែន prompt ឬមាតិកាសំណើទេ។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
+          title: 'Zero Data Retention សម្រាប់មាតិកាសំណើ',
+          highlight: 'Zero Data Retention',
+          body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែទិន្នន័យមេតា ដូចជាម៉ូដែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
         },
         {
           title: 'រាល់ការព្យាយាមមានគណនេយ្យ',
@@ -795,9 +795,9 @@ export const COPY: Record<Locale, SiteCopy> = {
         {
           id: 'prompt-privacy',
           question:
-            'តើកំណត់ត្រា Phkay គ្មានទិន្នន័យមាតិកាមានន័យថាអ្នកផ្តល់សេវាមិនទទួល prompt របស់ខ្ញុំមែនទេ?',
+            'ជាមួយ Zero Data Retention តើអ្នកផ្តល់សេវានៅតែទទួល prompt របស់ខ្ញុំឬទេ?',
           answer:
-            'មែន។ អ្នកផ្តល់សេវាដែលបានជ្រើសរើសទទួលសំណើ។ លក្ខខណ្ឌគ្រប់គ្រងទិន្នន័យរបស់វាអនុវត្ត។ កំណត់ត្រាសំណើ Phkay មិនរក្សាទុក prompt ឬមាតិកាទេ។',
+            'ទទួល។ អ្នកផ្តល់សេវាដែលដំណើរការសំណើទទួលវា។ Phkay មិនរក្សាទុកមាតិកាសំណើទេ ហើយគោលការណ៍ឯកជនភាពបង្ហាញថាអ្នកផ្តល់សេវានីមួយៗរក្សាទុកវារយៈពេលប៉ុន្មាន។',
         },
       ],
     },
@@ -877,8 +877,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាសំណើណាដែល Phkay ទប់ស្កាត់មុនពេលហៅម៉ូដែល។',
             },
             {
-              title: 'តាមដានរាល់ការហៅឧបករណ៍ រក្សាទុកសូន្យ prompt',
-              body: 'តាមដានពេលវេលា តូខឹន និងថ្លៃដើមចាប់ពីការត្រួតពិនិត្យសិទ្ធិដំបូងរហូតដល់ចម្លើយចុងក្រោយ។ មាតិកា prompt មិនត្រូវបានរក្សាទុកក្នុងកំណត់ត្រាទេ។',
+              title: 'តាមដានរាល់ការហៅឧបករណ៍ ដោយមិនរក្សាទុកមាតិកា',
+              body: 'តាមដានពេលវេលា តូខឹន និងថ្លៃដើមចាប់ពីការត្រួតពិនិត្យសិទ្ធិដំបូងរហូតដល់ចម្លើយចុងក្រោយ។ ក្រោម Zero Data Retention prompt និងចម្លើយមិនត្រូវបានរក្សាទុកក្នុងកំណត់ហេតុ ឬការតាមដានណាមួយទេ។',
             },
           ],
         },
@@ -919,8 +919,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
             },
             {
-              title: 'កំណត់ត្រាសំណើគ្មានទិន្នន័យមាតិកា',
-              body: 'កំណត់ត្រារួមមានទិន្នន័យមេតា ដូចជាផ្លូវ ស្ថានភាព ភាពយឺត និងការប្រើតូខឹន—មិនមែន prompt ឬមាតិកាសំណើទេ។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
+              title: 'Zero Data Retention សម្រាប់មាតិកាសំណើ',
+              body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែទិន្នន័យមេតា ដូចជាម៉ូដែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
             },
             {
               title: 'រាល់ការព្យាយាមមានគណនេយ្យ',
