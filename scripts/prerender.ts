@@ -64,7 +64,7 @@ function sectionsHtml(copy: (typeof COPY)['en']): string {
         }</section>`,
     )
     .join('\n');
-  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.seo.faq
+  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.usage.faqs
     .map((f) => `<details open><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`)
     .join('')}</section>`;
   return `${sections}\n${faq}`;
@@ -150,7 +150,7 @@ function llmsFull(): string {
       return `## ${section.title}\n${paragraphs}${items}`;
     })
     .join('\n\n');
-  const faq = en.seo.faq.map((f) => `### ${f.question}\n${f.answer}`).join('\n\n');
+  const faq = en.usage.faqs.map((f) => `### ${f.question}\n${f.answer}`).join('\n\n');
   return `# ${SITE_META.brand} — full content
 
 ${en.seo.homeDescription}

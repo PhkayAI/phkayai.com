@@ -20,7 +20,7 @@ function AccessChecks({ step }: PreviewProps) {
   const { copy } = useLocale();
   const checks = [
     [copy.agentTrace.checks.apiKey, step.target],
-    [copy.agentTrace.checks.budget, copy.agentTrace.stepValues[step.id]?.budgetHold ?? step.details.budgetHold],
+    [copy.agentTrace.checks.budget, copy.agentTrace.stepValues[step.id]?.budgetHold ?? ''],
     [copy.agentTrace.checks.accessScope, 'workspace:prod'],
   ];
   return (
@@ -57,14 +57,14 @@ function SearchTerminal({ step }: PreviewProps) {
       <div>{step.target}</div>
       <div><HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /><span>search_symbols()</span></div>
       <div data-action>{copy.agentTrace.readOnlySandbox}</div>
-      <div data-action>{copy.agentTrace.stepValues[step.id]?.matchedFiles ?? step.details.breakdown[1].value}</div>
+      <div data-action>{copy.agentTrace.stepValues[step.id]?.matchedFiles ?? ''}</div>
     </div>
   );
 }
 
 function Delivery({ step }: PreviewProps) {
   const { copy } = useLocale();
-  const input = parseInt(step.details.breakdown[0].value, 10);
+  const input = step.inputTokens ?? 0;
   return (
     <div className="audit-delivery">
       <div className="audit-model"><ProviderIcon provider="openai" />{step.target}</div>
@@ -188,7 +188,7 @@ export function AgentTrace() {
               <div className="audit-footer">
                 <span>{step.latencyMs} ms</span>
                 <span>{step.tokens} {copy.agentTrace.tokensLabel}</span>
-                <span>{step.details.settledCost}</span>
+                <span>{step.settledCost}</span>
               </div>
               {i < stages.length - 1 && <Handoff turn={i === 1} />}
             </li>

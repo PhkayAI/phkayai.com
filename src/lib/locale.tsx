@@ -17,7 +17,7 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-export function localeFromPathname(pathname: string): Locale {
+function localeFromPathname(pathname: string): Locale {
   return pathname === '/km' || pathname.startsWith('/km/') ? 'km' : 'en';
 }
 

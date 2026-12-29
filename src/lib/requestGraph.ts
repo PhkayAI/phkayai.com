@@ -1,23 +1,20 @@
 import type { ProviderKey } from '../components/ProviderIcons';
 import { demoModels } from './demoModels';
 
-export type RequestPathViewId = 'apis' | 'agents' | 'live';
+type RequestPathViewId = 'live';
 
-export type CheckAccent = 'violet' | 'sky' | 'teal' | 'amber';
-export type RunStatusTone = 'running' | 'done' | 'needs-you' | 'native';
-
-export interface GraphPoint {
+interface GraphPoint {
   x: number;
   y: number;
 }
 
-export interface AnchorRect {
+interface AnchorRect {
   left: number;
   right: number;
   cy: number;
 }
 
-export interface OrthogonalConnector {
+interface OrthogonalConnector {
   id: string;
   index: number;
   side: 'left' | 'right';
@@ -26,168 +23,37 @@ export interface OrthogonalConnector {
   startDot: GraphPoint;
 }
 
-export interface CheckCardItem {
+interface CheckCardItem {
   id: string;
-  name: string;
-  sub: string;
-  accent: CheckAccent;
 }
 
-export interface RunCardItem {
+interface RunCardItem {
   id: string;
-  name: string;
   model: string;
   provider: ProviderKey;
-  status: string;
-  tone: RunStatusTone;
 }
 
-export interface RequestPathViewSpec {
+interface RequestPathViewSpec {
   id: RequestPathViewId;
-  tabLabel: string;
-  panelTitle: string;
-  panelBadge: string;
-  summaryText: string;
   defaultActiveRunId: string;
   cards: RunCardItem[];
 }
 
 export const CHECK_CARDS: CheckCardItem[] = [
-  {
-    id: 'key-permissions',
-    name: 'Key permissions',
-    sub: 'Workspace policy',
-    accent: 'violet',
-  },
-  {
-    id: 'allowed-models',
-    name: 'Allowed models',
-    sub: 'Key allowlist',
-    accent: 'sky',
-  },
-  {
-    id: 'spend-rate-caps',
-    name: 'Spend & rate caps',
-    sub: 'Budget · RPM · TPM',
-    accent: 'teal',
-  },
-  {
-    id: 'budget-check',
-    name: 'Budget check',
-    sub: 'Pre-flight hold',
-    accent: 'amber',
-  },
+  { id: 'key-permissions' },
+  { id: 'allowed-models' },
+  { id: 'spend-rate-caps' },
+  { id: 'budget-check' },
 ];
 
 export const REQUEST_PATH_VIEWS: Record<RequestPathViewId, RequestPathViewSpec> = {
   live: {
     id: 'live',
-    tabLabel: 'Live routing',
-    panelTitle: 'Live routing',
-    panelBadge: '4 checks · 3 routes',
-    summaryText: '3 active',
     defaultActiveRunId: 'billing-sync',
     cards: [
-      {
-        id: 'billing-sync',
-        name: 'Billing sync',
-        model: demoModels.gpt.name,
-        provider: 'openai',
-        status: 'Running',
-        tone: 'running',
-      },
-      {
-        id: 'privacy-check',
-        name: 'Privacy check',
-        model: demoModels.sonnet.name,
-        provider: 'anthropic',
-        status: 'Done',
-        tone: 'done',
-      },
-      {
-        id: 'search-rerank',
-        name: 'Search rerank',
-        model: demoModels.gemini.name,
-        provider: 'gemini',
-        status: 'Running',
-        tone: 'running',
-      },
-    ],
-  },
-  agents: {
-    id: 'agents',
-    tabLabel: 'Agent runs',
-    panelTitle: 'Agent runs',
-    panelBadge: '4 checks · 4 agents',
-    summaryText: '4 bounded',
-    defaultActiveRunId: 'planner-agent',
-    cards: [
-      {
-        id: 'planner-agent',
-        name: 'Planner agent',
-        model: demoModels.opus.name,
-        provider: 'anthropic',
-        status: 'Running',
-        tone: 'running',
-      },
-      {
-        id: 'tool-runner',
-        name: 'Tool runner',
-        model: demoModels.gpt.name,
-        provider: 'openai',
-        status: 'Done',
-        tone: 'done',
-      },
-      {
-        id: 'code-reviewer',
-        name: 'Code reviewer',
-        model: demoModels.sonnet.name,
-        provider: 'anthropic',
-        status: 'Running',
-        tone: 'running',
-      },
-      {
-        id: 'agent-budget-cap',
-        name: 'Agent budget cap',
-        model: demoModels.gemini.name,
-        provider: 'gemini',
-        status: 'Needs you',
-        tone: 'needs-you',
-      },
-    ],
-  },
-  apis: {
-    id: 'apis',
-    tabLabel: 'Native APIs',
-    panelTitle: 'Native APIs',
-    panelBadge: 'JSON · SSE',
-    summaryText: '3 native lanes',
-    defaultActiveRunId: 'chat-completions',
-    cards: [
-      {
-        id: 'chat-completions',
-        name: 'Chat completions',
-        model: 'POST /v1/chat/completions',
-        provider: 'openai',
-        status: 'Native',
-        tone: 'native',
-      },
-      {
-        id: 'responses',
-        name: 'Responses',
-        model: 'POST /v1/responses',
-        provider: 'openai',
-        status: 'Native',
-        tone: 'native',
-      },
-      {
-        id: 'messages',
-        name: 'Messages',
-        model: 'POST /v1/messages',
-        provider: 'anthropic',
-        status: 'Native',
-        tone: 'native',
-      },
+      { id: 'billing-sync', model: demoModels.gpt.name, provider: 'openai' },
+      { id: 'privacy-check', model: demoModels.sonnet.name, provider: 'anthropic' },
+      { id: 'search-rerank', model: demoModels.gemini.name, provider: 'gemini' },
     ],
   },
 };

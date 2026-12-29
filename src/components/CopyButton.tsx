@@ -27,13 +27,13 @@ export function useCopy(value: string, timeoutMs = 1800) {
 
 export function CopyStatus({
   status,
-  copiedMessage = 'Copied',
-  blockedMessage = 'Couldn’t copy automatically. Select the text to copy it.',
+  copiedMessage,
+  blockedMessage,
   className,
 }: {
   status: CopyStatus;
-  copiedMessage?: string;
-  blockedMessage?: string;
+  copiedMessage: string;
+  blockedMessage: string;
   className?: string;
 }) {
   const message =

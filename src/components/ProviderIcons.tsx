@@ -1,9 +1,9 @@
 import type { SVGProps } from 'react';
 
 // Traced from phkay-platform's brand-mark.svg (the routing star on the auth page).
-export const PHKAY_RAY =
+const PHKAY_RAY =
   'M57.094 0.031 67.969 37.188 105.125 48.063 64.344 55.313 57.094 47.156 48.031 39.906Z';
-export const PHKAY_RAY_OPPOSITE =
+const PHKAY_RAY_OPPOSITE =
   'M48.031 106.969 37.156 69.813 0 58.938 40.781 51.688 48.031 59.844 57.094 67.094Z';
 
 export function PhkayMark(props: SVGProps<SVGSVGElement>) {

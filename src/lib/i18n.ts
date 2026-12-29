@@ -1,18 +1,18 @@
 export type Locale = 'en' | 'km';
 
-export interface UsageCardCopy {
+interface UsageCardCopy {
   title: string;
   highlight: string;
   body: string;
 }
 
-export interface FaqCopy {
+interface FaqCopy {
   id: string;
   question: string;
   answer: string;
 }
 
-export interface ContentSectionCopy {
+interface ContentSectionCopy {
   id: string;
   title: string;
   paragraphs: readonly string[];
@@ -161,7 +161,6 @@ export interface SiteCopy {
     homeDescription: string;
     ogAlt: string;
     faqTitle: string;
-    faq: readonly { question: string; answer: string }[];
   };
 }
 
@@ -525,19 +524,6 @@ export const COPY: Record<Locale, SiteCopy> = {
         'Phkay gives teams one clear place to connect AI models, manage access, and understand usage.',
       ogAlt: 'Phkay — One API. More ways to build.',
       faqTitle: 'Frequently asked questions',
-      faq: [
-        {
-          question: 'Does Phkay convert between API formats?',
-          answer:
-            'No. Each request uses its selected native lane and format.',
-        },
-        {
-          question:
-            'Does a payload-free Phkay record mean the provider does not receive my prompt?',
-          answer:
-            'No. The selected provider receives the request. Its data handling terms apply; Phkay request records do not store the prompt or body.',
-        },
-      ],
     },
   },
   km: {
@@ -899,19 +885,6 @@ export const COPY: Record<Locale, SiteCopy> = {
         'Phkay ផ្តល់ឱ្យក្រុមការងារនូវកន្លែងច្បាស់លាស់តែមួយ ដើម្បីភ្ជាប់ម៉ូដែល AI គ្រប់គ្រងការចូលប្រើ និងយល់ពីការប្រើប្រាស់។',
       ogAlt: 'Phkay — API តែមួយ។ វិធីច្រើនទៀតដើម្បីបង្កើត។',
       faqTitle: 'សំណួរដែលសួរញឹកញាប់',
-      faq: [
-        {
-          question: 'តើ Phkay បម្លែងរវាងទ្រង់ទ្រាយ API ទេ?',
-          answer:
-            'ទេ។ សំណើនីមួយៗប្រើផ្លូវ និងទ្រង់ទ្រាយដើមដែលបានជ្រើសរើសរបស់វា។',
-        },
-        {
-          question:
-            'តើកំណត់ត្រា Phkay គ្មានទិន្នន័យមាតិកាមានន័យថាអ្នកផ្តល់សេវាមិនទទួល prompt របស់ខ្ញុំមែនទេ?',
-          answer:
-            'មែន។ អ្នកផ្តល់សេវាដែលបានជ្រើសរើសទទួលសំណើ។ លក្ខខណ្ឌគ្រប់គ្រងទិន្នន័យរបស់វាអនុវត្ត។ កំណត់ត្រាសំណើ Phkay មិនរក្សាទុក prompt ឬមាតិកាទេ។',
-        },
-      ],
     },
   },
 };

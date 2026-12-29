@@ -2,7 +2,7 @@ import { demoModels } from './demoModels';
 import { COPY, type Locale } from './i18n';
 
 export type GuardKey = 'allow' | 'cap' | 'sandbox' | 'logs';
-export type RunScenarioId = 'research' | 'unlisted' | 'runaway' | 'tool';
+type RunScenarioId = 'research' | 'unlisted' | 'runaway' | 'tool';
 
 export interface GuardState {
   allow: boolean;
@@ -11,7 +11,7 @@ export interface GuardState {
   logs: boolean;
 }
 
-export interface GuardVerdict {
+interface GuardVerdict {
   pass: boolean;
   blockedBy?: GuardKey;
   title: string;
@@ -19,40 +19,16 @@ export interface GuardVerdict {
   note: string;
 }
 
-export interface RunScenario {
+interface RunScenario {
   id: RunScenarioId;
-  label: string;
-  model: string;
   estimatedHold: string;
-  alertByDefault?: boolean;
 }
 
 export const RUN_SCENARIOS: RunScenario[] = [
-  {
-    id: 'research',
-    label: `Research · ${demoModels.sonnet.name}`,
-    model: demoModels.sonnet.id,
-    estimatedHold: '$0.31',
-  },
-  {
-    id: 'unlisted',
-    label: `Unlisted · ${demoModels.gemini.name}`,
-    model: demoModels.gemini.id,
-    estimatedHold: '$0.48',
-  },
-  {
-    id: 'runaway',
-    label: 'Runaway Loop · $4.20 burst',
-    model: demoModels.gpt.id,
-    estimatedHold: '$4.20',
-    alertByDefault: true,
-  },
-  {
-    id: 'tool',
-    label: 'Agent Tool · Unscoped shell',
-    model: demoModels.opus.id,
-    estimatedHold: '$0.22',
-  },
+  { id: 'research', estimatedHold: '$0.31' },
+  { id: 'unlisted', estimatedHold: '$0.48' },
+  { id: 'runaway', estimatedHold: '$4.20' },
+  { id: 'tool', estimatedHold: '$0.22' },
 ];
 
 export function evaluateGuardrails(
@@ -128,124 +104,50 @@ export function evaluateGuardrails(
 export interface AgentTraceStep {
   id: string;
   step: string;
-  operation: string;
   target: string;
   tokens: number;
   latencyMs: number;
-  status: 'Verified' | 'Settled' | 'Sandboxed';
-  details: {
-    requestId: string;
-    lane: string;
-    connection: 'Platform-managed' | 'BYOK' | 'Local policy';
-    policyCheck: string;
-    budgetHold: string;
-    settledCost: string;
-    promptBody: string;
-    metadataExpiry: string;
-    breakdown: Array<{ label: string; value: string }>;
-  };
+  inputTokens?: number;
+  settledCost: string;
 }
 
 export const AGENT_TRACE_STEPS: AgentTraceStep[] = [
   {
     id: 'step-01',
     step: '01',
-    operation: 'Key scope & budget hold',
     target: 'pk_live_prod-****8a1',
     tokens: 0,
     latencyMs: 3,
-    status: 'Verified',
-    details: {
-      requestId: 'req_01j9pk8x2a7q',
-      lane: 'Pre-flight gateway',
-      connection: 'Local policy',
-      policyCheck: 'Allowlist matched · RPM 14/60 · $1.00 cap active',
-      budgetHold: '$0.12 reserved',
-      settledCost: '$0.0000',
-      promptBody: 'Never stored (discarded at edge)',
-      metadataExpiry: 'Raw metadata expires in 30 days',
-      breakdown: [
-        { label: 'Key scope', value: 'workspace:prod / agent-runner' },
-        { label: 'Rate ceiling', value: '60 RPM · 120k TPM' },
-        { label: 'Concurrency slot', value: '2 of 12 active' },
-      ],
-    },
+    settledCost: '$0.0000',
   },
   {
     id: 'step-02',
     step: '02',
-    operation: 'Planner model invocation',
     target: demoModels.sonnet.id,
     tokens: 842,
     latencyMs: 640,
-    status: 'Settled',
-    details: {
-      requestId: 'req_01j9pk8x9m4e',
-      lane: 'POST /v1/messages (SSE)',
-      connection: 'Platform-managed',
-      policyCheck: 'Native Anthropic lane · zero protocol translation',
-      budgetHold: '$0.0450 held',
-      settledCost: '$0.0068',
-      promptBody: 'Never stored (forwarded directly to provider)',
-      metadataExpiry: 'Raw metadata expires in 30 days',
-      breakdown: [
-        { label: 'Input tokens', value: '614 tok (cached 420)' },
-        { label: 'Output tokens', value: '228 tok' },
-        { label: 'Time to first token', value: '218ms TTFT' },
-      ],
-    },
+    settledCost: '$0.0068',
   },
   {
     id: 'step-03',
     step: '03',
-    operation: 'Sandboxed tool execution',
     target: 'mcp://repo-search',
     tokens: 318,
     latencyMs: 190,
-    status: 'Sandboxed',
-    details: {
-      requestId: 'req_01j9pk8y4v1c',
-      lane: 'MCP Tool Sandbox',
-      connection: 'Local policy',
-      policyCheck: 'Read-only repo scope · shell egress blocked',
-      budgetHold: '$0.0000',
-      settledCost: '$0.0000',
-      promptBody: 'Never stored (tool arguments redacted)',
-      metadataExpiry: 'Raw metadata expires in 30 days',
-      breakdown: [
-        { label: 'Tool call', value: 'search_symbols (read-only)' },
-        { label: 'Matched files', value: '4 references indexed' },
-        { label: 'Isolation', value: 'Ephemeral sandbox · no network' },
-      ],
-    },
+    settledCost: '$0.0000',
   },
   {
     id: 'step-04',
     step: '04',
-    operation: 'Final response & settle',
     target: demoModels.gpt.id,
     tokens: 260,
     latencyMs: 290,
-    status: 'Settled',
-    details: {
-      requestId: 'req_01j9pk8z0r8k',
-      lane: 'POST /v1/responses (JSON)',
-      connection: 'BYOK',
-      policyCheck: 'BYOK key used · zero workspace credits drawn',
-      budgetHold: '$0.0150 released',
-      settledCost: '$0.0004',
-      promptBody: 'Never stored (usage settled from provider header)',
-      metadataExpiry: 'Raw metadata expires in 30 days',
-      breakdown: [
-        { label: 'Input tokens', value: '182 tok' },
-        { label: 'Output tokens', value: '78 tok' },
-        { label: 'Ledger settlement', value: 'Hold reconciled in 11ms' },
-      ],
-    },
+    inputTokens: 182,
+    settledCost: '$0.0004',
   },
 ];
 
-export interface AgentTraceTimelineStep {
+interface AgentTraceTimelineStep {
   step: AgentTraceStep;
   startMs: number;
   endMs: number;
@@ -279,20 +181,16 @@ export function computeTraceTotals(steps: AgentTraceStep[]): {
 
 export type ApiLaneId = 'chat' | 'responses' | 'anthropic';
 
-export interface ApiLane {
+interface ApiLane {
   id: ApiLaneId;
-  title: string;
   endpoint: string;
-  subtitle: string;
   command: string;
 }
 
 export const API_LANES: ApiLane[] = [
   {
     id: 'chat',
-    title: 'OpenAI-compatible Chat',
     endpoint: 'POST /v1/chat/completions',
-    subtitle: 'JSON and server-sent events.',
     command: [
       'curl "https://i.phkayai.com/v1/chat/completions" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',
@@ -306,9 +204,7 @@ export const API_LANES: ApiLane[] = [
   },
   {
     id: 'responses',
-    title: 'OpenAI Responses',
     endpoint: 'POST /v1/responses',
-    subtitle: 'JSON and server-sent events.',
     command: [
       'curl "https://i.phkayai.com/v1/responses" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',
@@ -322,9 +218,7 @@ export const API_LANES: ApiLane[] = [
   },
   {
     id: 'anthropic',
-    title: 'Anthropic Messages',
     endpoint: 'POST /v1/messages',
-    subtitle: 'JSON and server-sent events.',
     command: [
       'curl "https://i.phkayai.com/v1/messages" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',

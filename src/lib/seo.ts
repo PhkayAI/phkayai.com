@@ -3,7 +3,7 @@ import { COPY, SITE_META, type Locale } from './i18n';
 // The apex domain 308-redirects to www, so www is the canonical origin.
 export const SITE_URL = `https://www.${SITE_META.domain}`;
 
-export type PageId = 'home';
+type PageId = 'home';
 
 export interface PageRoute {
   id: PageId;
@@ -24,24 +24,18 @@ export function pathFor(locale: Locale, _id: PageId = 'home'): string {
   return found ? found.path : '/';
 }
 
-/** Maps a URL pathname to the page it represents. Unknown paths fall back to home (EN). */
-export function routeFromPath(pathname: string): PageRoute {
-  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  return PAGES.find((page) => page.path === normalized) ?? PAGES[0];
-}
-
 export const absoluteUrl = (path: string): string => `${SITE_URL}${path}`;
 
-export function ogImagePath(page: PageRoute): string {
+function ogImagePath(page: PageRoute): string {
   return `/og/home${page.locale === 'km' ? '-km' : ''}.png`;
 }
 
-export interface Alternate {
+interface Alternate {
   hreflang: string;
   href: string;
 }
 
-export interface PageMeta {
+interface PageMeta {
   route: PageRoute;
   title: string;
   description: string;
@@ -123,7 +117,7 @@ export function getPageMeta(route: PageRoute): PageMeta {
       '@type': 'FAQPage',
       '@id': `${canonical}#faq`,
       inLanguage: route.locale,
-      mainEntity: copy.seo.faq.map((item) => ({
+      mainEntity: copy.usage.faqs.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },

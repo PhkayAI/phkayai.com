@@ -1,13 +1,13 @@
 export type LandingStatus = 'coming_soon' | 'register';
 
-export interface UIControls {
+interface UIControls {
   github_visible: boolean;
   google_visible: boolean;
   landing_status: LandingStatus;
 }
 
 export const DEFAULT_LANDING_STATUS: LandingStatus = 'coming_soon';
-export const DEFAULT_CONSOLE_ORIGIN = 'http://localhost:3010';
+const DEFAULT_CONSOLE_ORIGIN = 'http://localhost:3010';
 
 function isLoopbackHost(hostname: string): boolean {
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';

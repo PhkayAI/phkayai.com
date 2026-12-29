@@ -42,7 +42,7 @@ export function RequestPathSection() {
   const stage = frame % stages;
   const route = Math.floor(frame / stages);
   const run = runs[route];
-  const runCopy = copy.requestPath.runs[run.id] ?? run;
+  const runCopy = copy.requestPath.runs[run.id] ?? { name: run.id, status: '' };
 
   return (
     <div className="about-shell">
@@ -87,7 +87,7 @@ export function RequestPathSection() {
               </div>
               <div className="rp-rail rp-runs">
                 {runs.map((card, i) => {
-                  const runCopy = copy.requestPath.runs[card.id] ?? card;
+                  const runCopy = copy.requestPath.runs[card.id] ?? { name: card.id, status: '' };
                   return (
                     <button key={card.id} type="button" className="workflow-node"
                       data-testid={`rp-run-${card.id}`} aria-pressed={route === i && stage === dispatch}
