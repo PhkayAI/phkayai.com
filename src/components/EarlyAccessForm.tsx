@@ -10,7 +10,10 @@ import {
 } from '../lib/earlyAccess';
 import { useLocale } from '../lib/locale';
 
-const config = earlyAccessConfig(import.meta.env);
+const config = earlyAccessConfig({
+  VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+  VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+});
 
 interface EarlyAccessFormProps {
   placement: 'hero' | 'footer';
