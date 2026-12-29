@@ -553,9 +553,9 @@ export const COPY: Record<Locale, SiteCopy> = {
       comingSoon: 'នឹងមកដល់ឆាប់ៗ',
     },
     hero: {
-      headlineLine1: 'API តែមួយ។',
+      headlineLine1: 'API តែមួយ',
       headlinePrefix: 'វិធីច្រើនទៀត ',
-      headlineAccent: 'ដើម្បីបង្កើត។',
+      headlineAccent: 'ដើម្បីបង្កើត',
       description:
         'Phkay ភ្ជាប់ក្រុមការងារ និងផលិតផលទៅម៉ូដែល AI ឈានមុខតាមរយៈវេទិកាតែមួយដ៏គួរឱ្យទុកចិត្ត—បង្កើនល្បឿន សន្សំថ្លៃដើម និងធានាស្ថិរភាពពេលអាជីវកម្មរីកចម្រើន។',
       readApiDocs: 'អានឯកសារ API',
@@ -581,7 +581,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       },
     },
     requestPath: {
-      title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ។',
+      title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
       description:
         'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូដែល ដែនកំណត់អត្រា និងថវិកា មុនពេលបញ្ជូនសំណើទៅម៉ូដែលរបស់វា។',
       boardAria: 'ទិដ្ឋភាពផ្លូវសំណើ',
@@ -726,20 +726,20 @@ export const COPY: Record<Locale, SiteCopy> = {
       lanes: {
         chat: {
           title: 'Chat ដែលស៊ីគ្នានឹង OpenAI',
-          subtitle: 'JSON និង server-sent events។',
+          subtitle: 'JSON និង server-sent events',
         },
         responses: {
           title: 'OpenAI Responses',
-          subtitle: 'JSON និង server-sent events។',
+          subtitle: 'JSON និង server-sent events',
         },
         anthropic: {
           title: 'Anthropic Messages',
-          subtitle: 'JSON និង server-sent events។',
+          subtitle: 'JSON និង server-sent events',
         },
       },
     },
     usage: {
-      title: 'គ្រប់គ្រងការប្រើប្រាស់។ ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា។',
+      title: 'គ្រប់គ្រងការប្រើប្រាស់, ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា',
       description:
         'មើលពីរបៀបដែលការចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាសំណើដំណើរការ មុនពេលអ្នកភ្ជាប់។',
       cards: [
@@ -801,7 +801,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       sections: [
         {
           id: 'request-path',
-          title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ។',
+          title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
           paragraphs: [
             'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូដែល ដែនកំណត់អត្រា និងថវិកា មុនពេលបញ្ជូនសំណើទៅម៉ូដែលរបស់វា។',
           ],
@@ -868,7 +868,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         },
         {
           id: 'usage',
-          title: 'គ្រប់គ្រងការប្រើប្រាស់។ ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា។',
+          title: 'គ្រប់គ្រងការប្រើប្រាស់, ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា',
           paragraphs: [
             'មើលពីរបៀបដែលការចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាសំណើដំណើរការ មុនពេលអ្នកភ្ជាប់។',
           ],

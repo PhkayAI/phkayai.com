@@ -294,7 +294,7 @@ export const API_LANES: ApiLane[] = [
     endpoint: 'POST /v1/chat/completions',
     subtitle: 'JSON and server-sent events.',
     command: [
-      'curl "$PHKAY_BASE_URL/v1/chat/completions" \\',
+      'curl "https://i.phkayai.com/v1/chat/completions" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',
       '  -H "Content-Type: application/json" \\',
       "  -d '{",
@@ -310,7 +310,7 @@ export const API_LANES: ApiLane[] = [
     endpoint: 'POST /v1/responses',
     subtitle: 'JSON and server-sent events.',
     command: [
-      'curl "$PHKAY_BASE_URL/v1/responses" \\',
+      'curl "https://i.phkayai.com/v1/responses" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',
       '  -H "Content-Type: application/json" \\',
       "  -d '{",
@@ -326,7 +326,7 @@ export const API_LANES: ApiLane[] = [
     endpoint: 'POST /v1/messages',
     subtitle: 'JSON and server-sent events.',
     command: [
-      'curl "$PHKAY_BASE_URL/v1/messages" \\',
+      'curl "https://i.phkayai.com/v1/messages" \\',
       '  -H "Authorization: Bearer $PHKAY_API_KEY" \\',
       '  -H "anthropic-version: 2023-06-01" \\',
       '  -H "Content-Type: application/json" \\',
