@@ -1,0 +1,6 @@
+{
+  "name": "PhkayAI",
+  "description": "Phkay gives teams one clear place to connect AI models, manage access, and understand usage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

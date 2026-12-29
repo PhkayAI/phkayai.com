@@ -1,508 +1,262 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import { EarlyAccessForm } from './components/EarlyAccessForm';
-import { InteractiveRoutingStar } from './components/InteractiveRoutingStar';
-import { PhkayStarMark } from './components/PhkayStarMark';
-import { COPY, SITE_META, type Locale } from './lib/i18n';
-import { getPageMeta, pathFor, routeFromPath } from './lib/seo';
-import { getNextRoutingMode, type RoutingModeId } from './lib/starEngine';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Button } from '@/components/ui/button';
+import { AgentStarMesh } from './components/AgentStarMesh';
+import { AgenticTitle } from './components/AgenticTitle';
+import { AgentTrace } from './components/AgentTrace';
+import { ApiLanesSection } from './components/ApiLanesSection';
+import { HeroStar3D } from './components/HeroStar3D';
+import { LandingAuthButton } from './components/LandingAuthButton';
+import { PreflightSimulator } from './components/PreflightSimulator';
+import {
+  FEATURED_PROVIDERS,
+  PhkayMark,
+  ProviderIcon,
+} from './components/ProviderIcons';
+import { RequestPathSection } from './components/RequestPathSection';
+import { SiteFooter } from './components/SiteFooter';
+import { StarfieldCanvas } from './components/StarfieldCanvas';
+import { UsageAndFaqSection } from './components/UsageAndFaqSection';
+import { useLandingControls } from './hooks/useLandingControls';
+import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
 
-const AboutModal = lazy(() =>
-  import('./components/AboutModal').then((m) => ({ default: m.AboutModal })),
-);
-const ContactModal = lazy(() =>
-  import('./components/ContactModal').then((m) => ({ default: m.ContactModal })),
-);
-// Below-the-fold content pulls in GSAP + ScrollTrigger, so it loads after the first screen.
-const ContentSections = lazy(() =>
-  import('./components/ContentSections').then((m) => ({ default: m.ContentSections })),
-);
+gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const prefersReducedMotion = useReducedMotion() ?? false;
-  const [initialRoute] = useState(() => routeFromPath(window.location.pathname));
-  const [locale, setLocaleState] = useState<Locale>(initialRoute.locale);
-  const [activeMode, setActiveMode] = useState<RoutingModeId>('default');
-  const [aboutOpen, setAboutOpenState] = useState(initialRoute.id === 'about');
-  const [contactOpen, setContactOpen] = useState(false);
-  const [aboutSeen, setAboutSeen] = useState(false);
-  const [contactSeen, setContactSeen] = useState(false);
+  const landingStatus = useLandingControls();
+  const requestStackRef = useRef<HTMLDivElement | null>(null);
+  const requestPinRef = useRef<HTMLDivElement | null>(null);
+  const titleRef = useRef<HTMLElement | null>(null);
+  const detailsRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  // GSAP stacking:
+  // 1. Request Path pins while the title page slides over it and hides.
+  // 2. The details page sits behind the title page and pins at the back while
+  //    the title page scrolls away, then continues in normal flow.
   useEffect(() => {
-    if (aboutOpen) setAboutSeen(true);
-  }, [aboutOpen]);
-  useEffect(() => {
-    if (contactOpen) setContactSeen(true);
-  }, [contactOpen]);
-  const emailInputRef = useRef<HTMLInputElement>(null);
+    const stack = requestStackRef.current;
+    const pin = requestPinRef.current;
+    const title = titleRef.current;
+    const details = detailsRef.current;
+    if (!stack || !pin || !title || !details || prefersReducedMotion) return;
 
-  const copy = COPY[locale];
-  const currentRoute = {
-    id: aboutOpen ? ('about' as const) : ('home' as const),
-    locale,
-    path: pathFor(locale, aboutOpen ? 'about' : 'home'),
-  };
-  const shareUrl = getPageMeta(currentRoute).canonical;
-  const currentYear = new Date().getFullYear();
+    const headerOffset = () => (window.matchMedia('(max-width: 680px)').matches ? 76 : 88);
 
-  // Keep the URL in step with the UI so every view has a shareable, crawlable address.
-  const syncUrl = useCallback((nextLocale: Locale, about: boolean) => {
-    const path = pathFor(nextLocale, about ? 'about' : 'home');
-    if (window.location.pathname !== path) window.history.pushState(null, '', path);
-  }, []);
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: pin,
+        start: () => `top ${headerOffset()}px`,
+        endTrigger: title,
+        end: () => `top ${headerOffset()}px`,
+        pin: true,
+        pinSpacing: false,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onLeave: () => {
+          pin.style.visibility = 'hidden';
+        },
+        onEnterBack: () => {
+          pin.style.visibility = '';
+        },
+      });
 
-  const setLocale = useCallback(
-    (next: Locale) => {
-      setLocaleState(next);
-      syncUrl(next, aboutOpen);
-    },
-    [aboutOpen, syncUrl],
-  );
+      ScrollTrigger.create({
+        trigger: details,
+        start: () => `top ${headerOffset()}px`,
+        end: () => `+=${Math.max(0, title.offsetHeight)}`,
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        // Reserve the pin spacing before later pinned sections (Usage) measure.
+        refreshPriority: 1,
+      });
+    }, stack);
 
-  const setAboutOpen = useCallback(
-    (open: boolean) => {
-      setAboutOpenState(open);
-      syncUrl(locale, open);
-    },
-    [locale, syncUrl],
-  );
-
-  useEffect(() => {
-    const handlePopState = () => {
-      const route = routeFromPath(window.location.pathname);
-      setLocaleState(route.locale);
-      setAboutOpenState(route.id === 'about');
+    const refresh = () => ScrollTrigger.refresh();
+    const raf = window.requestAnimationFrame(refresh);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh).catch(() => {});
+    }
+    return () => {
+      window.cancelAnimationFrame(raf);
+      pin.style.visibility = '';
+      ctx.revert();
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useEffect(() => {
-    const meta = getPageMeta({
-      id: aboutOpen ? 'about' : 'home',
-      locale,
-      path: pathFor(locale, aboutOpen ? 'about' : 'home'),
-    });
-    document.documentElement.lang = locale;
-    document.title = meta.title;
-    const setContent = (selector: string, value: string, attr = 'content') =>
-      document.head.querySelector(selector)?.setAttribute(attr, value);
-    setContent('meta[name="description"]', meta.description);
-    setContent('link[rel="canonical"]', meta.canonical, 'href');
-    setContent('meta[property="og:title"]', meta.title);
-    setContent('meta[property="og:description"]', meta.description);
-    setContent('meta[property="og:url"]', meta.canonical);
-    setContent('meta[property="og:image"]', meta.ogImage);
-    setContent('meta[property="og:image:alt"]', meta.ogImageAlt);
-    setContent('meta[name="twitter:title"]', meta.title);
-    setContent('meta[name="twitter:description"]', meta.description);
-    setContent('meta[name="twitter:image"]', meta.ogImage);
-    setContent('meta[name="twitter:image:alt"]', meta.ogImageAlt);
-  }, [locale, aboutOpen]);
-
-  const handleCycleMode = useCallback(() => {
-    setActiveMode((current) => getNextRoutingMode(current));
-  }, []);
-
-  const handleFocusEarlyAccess = useCallback(() => {
-    emailInputRef.current?.focus();
-    emailInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, []);
-
-  const entranceTransition = {
-    duration: prefersReducedMotion ? 0 : 0.48,
-    ease: [0.16, 1, 0.3, 1] as const,
-  };
+  }, [prefersReducedMotion]);
 
   return (
-    <div
-      className={`min-h-dvh bg-[#21182C] text-[#F5F1EA] flex flex-col relative overflow-x-clip ${
-        locale === 'km' ? 'locale-km' : ''
-      }`}
-    >
-      <div
-        aria-hidden="true"
-        className="scroll-progress fixed top-0 inset-x-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#FF925C] to-[#F2B6CD]"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header — exact original structure with properly sized shadcn Button */}
+      <div className="site-header-shell">
+        <div className="page-shell">
+          <header className="site-header">
+            <a className="brand" href="#" aria-label="Phkay home">
+              <PhkayMark className="brand-mark" />
+              <span>Phkay</span>
+            </a>
 
-      {/* Subtle architectural hairline grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-[0.032]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #F5F1EA 1px, transparent 1px), linear-gradient(to bottom, #F5F1EA 1px, transparent 1px)',
-          backgroundSize: '96px 96px',
-        }}
-      />
-
-      {/* First screen: header + hero fill the viewport; the rest of the page scrolls below */}
-      <div className="min-h-dvh flex flex-col justify-between">
-      {/* Top Navigation Bar — clean 3-zone contract */}
-      <header className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 pt-4 sm:pt-6 pb-3 sm:pb-4 flex items-center justify-between gap-3 sm:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark + Routing Star */}
-        <a
-          href="#top"
-          onClick={(event) => {
-            event.preventDefault();
-            setActiveMode('default');
-          }}
-          className="inline-flex items-center gap-2 sm:gap-2.5 text-[#F5F1EA] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded"
-        >
-          <PhkayStarMark className="w-6 h-6 sm:w-7 sm:h-7" variant="duotone" />
-          <span className="font-display text-lg sm:text-[21px] font-bold tracking-[-0.03em]">
-            {SITE_META.brand}
-          </span>
-        </a>
-
-        {/* Zone 2: Minimal Navigation — About, Contact, & Language Switch */}
-        <nav
-          aria-label="Primary"
-          className="flex items-center gap-3 sm:gap-7 text-[13px] sm:text-sm text-[#F5F1EA]/75"
-        >
-          <a
-            href={pathFor(locale, 'about')}
-            onClick={(event) => {
-              event.preventDefault();
-              setAboutOpen(true);
-            }}
-            className="min-h-[40px] inline-flex items-center hover:text-[#F5F1EA] underline-offset-8 hover:underline decoration-[#FF925C] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded px-1"
-          >
-            {copy.nav.about}
-          </a>
-          <button
-            type="button"
-            onClick={() => setContactOpen(true)}
-            className="min-h-[40px] inline-flex items-center hover:text-[#F5F1EA] underline-offset-8 hover:underline decoration-[#F2B6CD] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded px-1"
-          >
-            {copy.nav.contact}
-          </button>
-          <div
-            role="group"
-            aria-label="Language"
-            className="inline-flex items-center gap-1 sm:gap-1.5 text-xs font-mono-brand text-[#F5F1EA]/50 pl-2 sm:pl-3 border-l border-[#F5F1EA]/15 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => setLocale('en')}
-              aria-pressed={locale === 'en'}
-              className={`min-h-[36px] px-1 sm:px-1.5 transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded ${
-                locale === 'en'
-                  ? 'text-[#F5F1EA] font-medium'
-                  : 'text-[#F5F1EA]/50 hover:text-[#F5F1EA]/85'
-              }`}
-            >
-              EN
-            </button>
-            <span aria-hidden="true" className="text-[#F5F1EA]/25">
-              /
-            </span>
-            <button
-              type="button"
-              onClick={() => setLocale('km')}
-              aria-pressed={locale === 'km'}
-              className={`font-khmer min-h-[36px] px-1 sm:px-1.5 text-[12px] sm:text-[13px] transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded ${
-                locale === 'km'
-                  ? 'text-[#FF925C] font-medium'
-                  : 'text-[#F5F1EA]/55 hover:text-[#F5F1EA]/90'
-              }`}
-            >
-              ខ្មែរ
-            </button>
-          </div>
-        </nav>
-
-        {/* Zone 3: Single Designed Primary Action */}
-        <div className="hidden md:flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={handleFocusEarlyAccess}
-            className="group relative min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#2B2039] text-[#F5F1EA] font-display text-[13px] font-medium tracking-[-0.01em] border border-[#FF925C]/40 shadow-[inset_0_1px_0_rgba(245,241,234,0.14),0_8px_24px_-12px_rgba(255,146,92,0.55)] hover:bg-[#FF925C] hover:text-[#21182C] hover:border-[#FF925C] active:scale-[0.985] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#21182C]"
-          >
-            <PhkayStarMark
-              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12"
-              variant="duotone"
-            />
-            <span>{copy.nav.earlyAccess}</span>
-            <ArrowUpRight
-              className="w-3.5 h-3.5 text-[#FF925C] group-hover:text-[#21182C] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      </header>
-
-      {/* Responsive Single-Screen Hero Stage */}
-      <main
-        id="top"
-        className="relative z-10 flex-1 flex items-center w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-6 sm:py-10 lg:py-6 xl:py-0"
-      >
-        <div className="w-full max-w-2xl mx-auto lg:max-w-none grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-8 xl:gap-12 items-center">
-          {/* Left Column: High-Contrast Typographic Statement */}
-          <div className="lg:col-span-7 flex flex-col items-start min-w-0">
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...entranceTransition, delay: 0.04 }}
-              className={`text-[11px] sm:text-xs tracking-[0.14em] uppercase text-[#FF925C] ${
-                locale === 'km' ? 'font-khmer tracking-normal text-[13px]' : 'font-mono-brand'
-              }`}
-            >
-              {copy.hero.eyebrowPrimary}
-              <span className="mx-2 sm:mx-2.5 text-[#F5F1EA]/30" aria-hidden="true">
-                /
-              </span>
-              <span className="text-[#F2B6CD]">{copy.hero.eyebrowSecondary}</span>
-            </motion.p>
-
-            <h1
-              className={`mt-4 sm:mt-5 font-display font-bold text-[#F5F1EA] [text-wrap:balance] ${
-                locale === 'km'
-                  ? 'text-[clamp(1.9rem,6.5vw,3.75rem)] lg:text-[clamp(2.1rem,3.4vw,3.75rem)] leading-[1.32] tracking-normal'
-                  : 'text-[clamp(2.35rem,8.2vw,3.5rem)] lg:text-[clamp(2.65rem,4.1vw,4.5rem)] leading-[1.0] tracking-[-0.036em]'
-              }`}
-            >
-              <span className={locale === 'km' ? 'block hero-fade' : 'hero-line'}>
-                <span className="block">{copy.hero.headlineLine1}</span>
-              </span>
-              <span className={locale === 'km' ? 'block hero-fade' : 'hero-line'}>
-                <span className="block xl:whitespace-nowrap">{copy.hero.headlineLine2}</span>
-              </span>
-            </h1>
-
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...entranceTransition, delay: 0.16 }}
-              className={`mt-4 sm:mt-6 max-w-[54ch] text-[#F5F1EA]/78 ${
-                locale === 'km'
-                  ? 'text-[15px] sm:text-[17px] leading-[1.78]'
-                  : 'text-[15px] sm:text-[17px] xl:text-[18px] leading-[1.62] tracking-[-0.006em]'
-              }`}
-            >
-              {copy.hero.description}
-            </motion.p>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...entranceTransition, delay: 0.22 }}
-              className="mt-6 sm:mt-8 w-full"
-            >
-              <EarlyAccessForm
-                inputRef={emailInputRef}
-                copy={copy.earlyAccess}
+            <nav className="site-nav" aria-label="Main navigation">
+              <a href="#about">Models</a>
+              <a href="#docs">Pricing</a>
+              <LandingAuthButton
+                status={landingStatus}
+                action="signin"
+                placement="header"
               />
-            </motion.div>
-
-            {/* Concise 3-Column Startup Value Strip (Unboxed Typography) */}
-            <motion.dl
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...entranceTransition, delay: 0.28 }}
-              className="mt-7 sm:mt-9 pt-5 sm:pt-6 border-t border-[#F5F1EA]/12 w-full max-w-xl grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 xl:gap-6"
-            >
-              {copy.hero.pillars.map((pillar) => (
-                <div key={pillar.index} className="min-w-0">
-                  <dt className="text-xs font-mono-brand text-[#F5F1EA]/58">
-                    {pillar.index} ·{' '}
-                    <span className={locale === 'km' ? 'font-khmer' : ''}>
-                      {pillar.label}
-                    </span>
-                  </dt>
-                  <dd
-                    className={`mt-1 sm:mt-1.5 text-[13px] font-medium leading-snug ${
-                      pillar.accent ? 'text-[#F2B6CD]' : 'text-[#F5F1EA]'
-                    }`}
-                  >
-                    {pillar.value}
-                  </dd>
-                </div>
-              ))}
-            </motion.dl>
-          </div>
-
-          {/* Right Column: Interactive Routing Star */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ ...entranceTransition, delay: 0.14 }}
-            className="lg:col-span-5 flex justify-center lg:justify-end min-w-0"
-          >
-            <InteractiveRoutingStar
-              activeMode={activeMode}
-              onSelectMode={setActiveMode}
-              onCycleMode={handleCycleMode}
-              copy={copy.star}
-            />
-          </motion.div>
+            </nav>
+          </header>
         </div>
-      </main>
-
-        <a
-          href="#why"
-          className="relative z-10 self-center mb-4 inline-flex items-center gap-1.5 text-xs font-mono-brand text-[#F5F1EA]/55 hover:text-[#FF925C] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF925C] rounded px-2 py-1"
-        >
-          {copy.content.learnMore}
-          <span aria-hidden="true">↓</span>
-        </a>
       </div>
 
-      <Suspense fallback={<div aria-hidden="true" className="min-h-[60dvh]" />}>
-        <ContentSections copy={copy} locale={locale} />
-      </Suspense>
+      <main>
+        {/* Hero — exact original layout & typography with shadcn Buttons and interactive 3D star */}
+        <section className="hero" aria-labelledby="hero-title">
+          <StarfieldCanvas mode="hero" className="starfield" />
 
-      {/* Quiet Centered Footer — Organized Brand, Year, Origin & Crucial Links */}
-      <footer className="relative z-20 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 py-5 flex flex-col lg:flex-row items-center justify-center gap-y-2.5 lg:gap-x-6 text-xs text-[#F5F1EA]/65 text-center">
-        <span
-          aria-hidden="true"
-          className="absolute top-0 inset-x-5 sm:inset-x-8 lg:inset-x-12 xl:inset-x-14 h-px bg-[#F5F1EA]/12"
-        />
-        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-          <span className="font-khmer text-sm text-[#FF925C]" lang="km">
-            {SITE_META.brandKhmer}
-          </span>
-          <span aria-hidden="true" className="text-[#F5F1EA]/30">
-            ·
-          </span>
-          <span className="font-mono-brand text-[#F5F1EA]/85">
-            © {currentYear} {SITE_META.brand}
-          </span>
-          <span aria-hidden="true" className="text-[#F5F1EA]/30">
-            ·
-          </span>
-          <span>{copy.footer.origin}</span>
+          <div className="hero-layout">
+            <div className="hero-content">
+              <h1 id="hero-title">
+                One API.{' '}
+                <br />
+                More ways <span>to build.</span>
+              </h1>
+              <p className="hero-copy">
+                Phkay connects teams and products to leading AI models through a
+                single, reliable platform—optimizing speed, cost, and uptime as
+                your business scales.
+              </p>
+
+              <div className="hero-actions">
+                <LandingAuthButton
+                  status={landingStatus}
+                  action="signup"
+                  placement="hero"
+                />
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  nativeButton={false}
+                  render={<a href="#apis" />}
+                  className="px-4 font-medium text-foreground hover:bg-white/5 hover:text-foreground"
+                >
+                  Read API docs
+                </Button>
+              </div>
+            </div>
+
+            <div className="runner-visual" aria-hidden="true" data-star-stage>
+              <HeroStar3D />
+            </div>
+
+            <div
+              className="provider-marquee"
+              role="group"
+              aria-label="Featured AI providers"
+            >
+              <div className="provider-track">
+                {[0, 1].map((dup) => (
+                  <ul
+                    key={dup}
+                    aria-hidden={dup === 1 || undefined}
+                    className="provider-list"
+                  >
+                    {FEATURED_PROVIDERS.map((p) => (
+                      <li key={`${dup}-${p.key}`} className="provider-item">
+                        <ProviderIcon
+                          provider={p.key}
+                          className={`provider-logo provider-logo-${p.key}`}
+                        />
+                        <span>{p.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Request Path pins while the title page slides over it */}
+        <div className="request-agentic-stack" ref={requestStackRef}>
+          <div className="request-pin" ref={requestPinRef}>
+            {/* Request Path Section */}
+            <RequestPathSection />
+          </div>
+
+          {/* Title-only full-bleed floating page */}
+          <div className="agentic-title-track">
+            <section
+              ref={titleRef}
+              className="agentic-title-panel"
+              id="about"
+              aria-labelledby="about-title"
+            >
+              <div className="agentic-title-inner">
+                <AgenticTitle />
+              </div>
+            </section>
+          </div>
         </div>
 
-        <span
-          aria-hidden="true"
-          className="hidden lg:inline-block h-3.5 w-px bg-[#F5F1EA]/15"
-        />
-
-        <nav
-          aria-label="Footer"
-          className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-1.5"
+        {/* Detail rows sit behind the title page, pinned at the back until it passes */}
+        <div
+          ref={detailsRef}
+          className={`agentic-details-track${prefersReducedMotion ? ' is-static' : ''}`}
         >
-          <a
-            href={pathFor(locale, 'about')}
-            onClick={(event) => {
-              event.preventDefault();
-              setAboutOpen(true);
-            }}
-            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {copy.footer.about}
-          </a>
-          <span aria-hidden="true" className="text-[#F5F1EA]/25">
-            ·
-          </span>
-          <a
-            href={pathFor(locale, 'home')}
-            onClick={(event) => {
-              event.preventDefault();
-              setAboutOpenState(false);
-              syncUrl(locale, false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
-          >
-            {copy.footer.home}
-          </a>
-          <span aria-hidden="true" className="text-[#F5F1EA]/25">
-            ·
-          </span>
-          <a href="#faq" className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap">
-            {copy.footer.faq}
-          </a>
-          <span aria-hidden="true" className="text-[#F5F1EA]/25">
-            ·
-          </span>
-          <a
-            href={pathFor(locale === 'en' ? 'km' : 'en', aboutOpen ? 'about' : 'home')}
-            hrefLang={locale === 'en' ? 'km' : 'en'}
-            onClick={(event) => {
-              event.preventDefault();
-              setLocale(locale === 'en' ? 'km' : 'en');
-            }}
-            className={`inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap ${
-              locale === 'en' ? 'font-khmer' : ''
-            }`}
-          >
-            {locale === 'en' ? COPY.km.localeLabel : COPY.en.localeLabel}
-          </a>
-          <span aria-hidden="true" className="text-[#F5F1EA]/25">
-            ·
-          </span>
-          <a
-            href={SITE_META.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
-          >
-            {copy.footer.github}
-          </a>
-          <span aria-hidden="true" className="text-[#F5F1EA]/25">
-            ·
-          </span>
-          <a
-            href={`mailto:${SITE_META.email}`}
-            className="inline-flex items-center min-h-[24px] font-mono-brand text-[#F5F1EA]/80 hover:text-[#FF925C] transition-colors whitespace-nowrap"
-          >
-            {SITE_META.email}
-          </a>
-        </nav>
+          <div className="about-shell agentic-details-shell">
+            <div className="page-shell">
+              <section
+                className="about agentic agentic-details"
+                aria-label="Agentic platform details"
+              >
+              <div className="agentic-row model-row">
+                <div className="agentic-copy">
+                  <h3>One gateway for <span className="whitespace-nowrap">multi-model</span> agents</h3>
+                  <p>
+                    Choose an agent role to see which model handles the
+                    task and how Phkay routes it through one gateway.
+                  </p>
+                </div>
+                <AgentStarMesh />
+              </div>
 
-        <span
-          aria-hidden="true"
-          className="hidden lg:inline-block h-3.5 w-px bg-[#F5F1EA]/15"
-        />
+              <div className="agentic-row guard-row">
+                <div className="agentic-copy">
+                  <h3>Enforce spend and scope before execution</h3>
+                  <p>
+                    Adjust the safeguards to see which requests Phkay
+                    blocks before calling a model.
+                  </p>
+                </div>
+                <PreflightSimulator />
+              </div>
 
-        <nav
-          aria-label={copy.footer.share}
-          className="flex items-center justify-center gap-x-3"
-        >
-          <span>{copy.footer.share}:</span>
-          {[
-            ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`],
-            ['X', `https://x.com/intent/post?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(getPageMeta(currentRoute).title)}`],
-            ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`],
-          ].map(([label, href]) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center min-h-[24px] hover:text-[#F5F1EA] transition-colors whitespace-nowrap"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </footer>
+              <div className="agentic-row audit-row">
+                <div className="agentic-copy">
+                  <h3>Audit every tool call, store zero prompts</h3>
+                  <p>
+                    Track timing, tokens, and cost from the first access
+                    check to the final response. Prompt content stays out of the trace.
+                  </p>
+                </div>
+                <AgentTrace />
+              </div>
+              </section>
+            </div>
+          </div>
+        </div>
 
-      {/* Editorial About & Contact Modals — chunks load on first open, then stay mounted for exit animations */}
-      <Suspense fallback={null}>
-        {(aboutOpen || aboutSeen) && (
-          <AboutModal
-            open={aboutOpen}
-            onClose={() => setAboutOpen(false)}
-            onPartnerClick={() => setContactOpen(true)}
-            onRequestAccess={handleFocusEarlyAccess}
-            copy={copy.about}
-            locale={locale}
-          />
-        )}
-        {(contactOpen || contactSeen) && (
-          <ContactModal
-            open={contactOpen}
-            onClose={() => setContactOpen(false)}
-            copy={copy.contact}
-            emailErrors={copy.earlyAccess}
-            locale={locale}
-          />
-        )}
-      </Suspense>
+        {/* Native API Lanes Section */}
+        <ApiLanesSection />
+
+        {/* Usage Controls & FAQ Accordion */}
+        <UsageAndFaqSection />
+      </main>
+
+      <SiteFooter landingStatus={landingStatus} />
     </div>
   );
 }

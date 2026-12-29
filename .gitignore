@@ -1,8 +1,34 @@
+# Dependencies
 node_modules/
-build/
+
+# Build & test outputs
 dist/
+build/
 coverage/
-.DS_Store
-*.log
+*.tsbuildinfo
+
+# Environment & secrets
 .env*
 !.env.example
+*.pem
+*.key
+
+# AI Studio & local tool caches
+.aistudio/
+.vite/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?
