@@ -3,6 +3,8 @@ import path from 'node:path';
 import { generateOgImages } from './og';
 import { COPY, SITE_META } from '../src/lib/i18n';
 import { PAGES, SITE_URL, absoluteUrl, getPageMeta, pathFor, type PageRoute } from '../src/lib/seo';
+import { LEGAL_DOCS, LEGAL_STATUS } from '../src/legal/legal';
+import { legalPath, renderLegalPage } from '../src/legal/render';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -75,7 +77,7 @@ function bodyBlock(route: PageRoute): string {
   const copy = COPY[route.locale];
   const home = pathFor(route.locale, 'home');
   const other = route.locale === 'en' ? 'km' : 'en';
-  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(SITE_META.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.pricing)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
+  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(SITE_META.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
 
   const sectionLinks = [
     `<a href="${home}#request-path">${esc(copy.footer.requestPath)}</a>`,
@@ -83,7 +85,12 @@ function bodyBlock(route: PageRoute): string {
     `<a href="${home}#usage">${esc(copy.footer.usageAndData)}</a>`,
     `<a href="${home}#faq">${esc(copy.footer.commonQuestions)}</a>`,
   ].join(' ');
-  const footer = `<footer><p>${sectionLinks}</p><p>© ${new Date().getFullYear()} ${SITE_META.brand} · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a> · <a href="${SITE_META.githubUrl}">GitHub</a></p></footer>`;
+  const legalLinks = [
+    `<a href="/terms/">${esc(copy.footer.terms)}</a>`,
+    `<a href="/privacy/">${esc(copy.footer.privacy)}</a>`,
+    `<a href="/acceptable-use/">${esc(copy.footer.acceptableUse)}</a>`,
+  ].join(' ');
+  const footer = `<footer><p>${sectionLinks}</p><p>${legalLinks}</p><p>© ${new Date().getFullYear()} ${SITE_META.brand} · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a> · <a href="${SITE_META.githubUrl}">GitHub</a></p></footer>`;
 
   const hero = copy.hero;
   const main = `<main>
@@ -109,8 +116,15 @@ function sitemap(): string {
       .join('\n');
     const priority = route.locale === 'en' ? '1.0' : '0.9';
     return `  <url>\n    <loc>${absoluteUrl(route.path)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${alts}\n  </url>`;
-  }).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  });
+  // Legal pages join the sitemap only after legal review (LEGAL_STATUS = 'published').
+  const legal =
+    LEGAL_STATUS === 'published'
+      ? LEGAL_DOCS.map(
+          (doc) => `  <url>\n    <loc>${absoluteUrl(legalPath(doc))}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>`,
+        )
+      : [];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...urls, ...legal].join('\n')}\n</urlset>\n`;
 }
 
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
@@ -132,7 +146,7 @@ ${SITE_META.brand} (Khmer: ${SITE_META.brandKhmer}, "star") is an AI infrastruct
 ## Pages
 - [Home](${absoluteUrl('/')}): ${en.hero.headlineLine1} ${en.hero.headlinePrefix}${en.hero.headlineAccent}
 - [Khmer home](${absoluteUrl('/km/')}): ${km.hero.headlineLine1} ${km.hero.headlinePrefix}${km.hero.headlineAccent}
-
+${LEGAL_STATUS === 'published' ? LEGAL_DOCS.map((doc) => `- [${doc.title}](${absoluteUrl(legalPath(doc))}): ${doc.description}`).join('\n') + '\n' : ''}
 ## Optional
 - [Full content](${absoluteUrl('/llms-full.txt')})
 - [GitHub](${SITE_META.githubUrl})
@@ -180,12 +194,22 @@ async function main(): Promise<void> {
     fs.writeFileSync(path.join(dir, 'index.html'), renderPage(template, route));
   }
 
+  const year = new Date().getFullYear();
+  for (const doc of LEGAL_DOCS) {
+    const dir = path.join(dist, legalPath(doc));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      renderLegalPage(doc, { siteUrl: SITE_URL, brand: SITE_META.brand, email: SITE_META.email }, year),
+    );
+  }
+
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(dist, 'robots.txt'), robots());
   fs.writeFileSync(path.join(dist, 'llms.txt'), llmsTxt());
   fs.writeFileSync(path.join(dist, 'llms-full.txt'), llmsFull());
   await generateOgImages(dist);
-  console.log(`prerendered ${PAGES.length} pages, sitemap, robots, llms.txt, og images`);
+  console.log(`prerendered ${PAGES.length} pages, ${LEGAL_DOCS.length} legal pages (${LEGAL_STATUS}), sitemap, robots, llms.txt, og images`);
 }
 
 main().catch((error) => {

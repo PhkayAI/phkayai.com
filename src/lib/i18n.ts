@@ -26,7 +26,7 @@ export interface SiteCopy {
     homeAria: string;
     mainNavAria: string;
     models: string;
-    pricing: string;
+    api: string;
     signIn: string;
     getStarted: string;
     comingSoon: string;
@@ -152,6 +152,23 @@ export interface SiteCopy {
     commonQuestions: string;
     terms: string;
     privacy: string;
+    acceptableUse: string;
+    contact: string;
+    legalAria: string;
+  };
+  earlyAccess: {
+    inputLabel: string;
+    placeholder: string;
+    submitButton: string;
+    submitting: string;
+    confirmedTitle: string;
+    useAnother: string;
+    errorEmpty: string;
+    errorInvalid: string;
+    errorDuplicate: string;
+    errorFailed: string;
+    privacyNote: string;
+    privacyLink: string;
   };
   content: {
     sections: readonly ContentSectionCopy[];
@@ -182,7 +199,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       homeAria: 'Phkay home',
       mainNavAria: 'Main navigation',
       models: 'Models',
-      pricing: 'Pricing',
+      api: 'API',
       signIn: 'Sign in',
       getStarted: 'Get started',
       comingSoon: 'Coming Soon',
@@ -419,8 +436,25 @@ export const COPY: Record<Locale, SiteCopy> = {
       usageAndData: 'Usage and data',
       apiDocs: 'API documentation',
       commonQuestions: 'Common questions',
-      terms: 'Term',
+      terms: 'Terms',
       privacy: 'Privacy',
+      acceptableUse: 'Acceptable use',
+      contact: 'Contact',
+      legalAria: 'Legal',
+    },
+    earlyAccess: {
+      inputLabel: 'Work email address for Phkay early access',
+      placeholder: 'you@company.com',
+      submitButton: 'Get early access',
+      submitting: 'Sending…',
+      confirmedTitle: 'You are on the early access list.',
+      useAnother: 'Use another email',
+      errorEmpty: 'Enter your email address to request early access.',
+      errorInvalid: 'Enter a valid email address (for example, name@company.com).',
+      errorDuplicate: 'This email is already on the Phkay early access list.',
+      errorFailed: 'We could not save your request. Please try again, or write to hi@phkayai.com.',
+      privacyNote: 'We only use your email to contact you about early access.',
+      privacyLink: 'Privacy Policy',
     },
     content: {
       sections: [
@@ -533,7 +567,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       homeAria: 'ទំព័រដើម Phkay',
       mainNavAria: 'ម៉ឺនុយចម្បង',
       models: 'ម៉ូដែល',
-      pricing: 'តម្លៃ',
+      api: 'API',
       signIn: 'ចូលប្រើ',
       getStarted: 'ចាប់ផ្តើម',
       comingSoon: 'នឹងមកដល់ឆាប់ៗ',
@@ -782,6 +816,23 @@ export const COPY: Record<Locale, SiteCopy> = {
       commonQuestions: 'សំណួរទូទៅ',
       terms: 'លក្ខខណ្ឌ',
       privacy: 'ឯកជនភាព',
+      acceptableUse: 'គោលការណ៍ប្រើប្រាស់',
+      contact: 'ទំនាក់ទំនង',
+      legalAria: 'ឯកសារច្បាប់',
+    },
+    earlyAccess: {
+      inputLabel: 'អាសយដ្ឋានអ៊ីមែលសម្រាប់ស្នើសុំប្រើប្រាស់ Phkay មុនគេ',
+      placeholder: 'name@company.com',
+      submitButton: 'ស្នើសុំប្រើមុន',
+      submitting: 'កំពុងផ្ញើ…',
+      confirmedTitle: 'អ្នកបានចុះឈ្មោះក្នុងបញ្ជីប្រើប្រាស់មុនរួចរាល់ហើយ។',
+      useAnother: 'ប្រើអ៊ីមែលផ្សេង',
+      errorEmpty: 'សូមបញ្ចូលអ៊ីមែលរបស់អ្នក ដើម្បីស្នើសុំប្រើប្រាស់មុន។',
+      errorInvalid: 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ (ឧ. name@company.com)។',
+      errorDuplicate: 'អ៊ីមែលនេះមានក្នុងបញ្ជីស្នើសុំរបស់ Phkay រួចហើយ។',
+      errorFailed: 'មិនអាចរក្សាទុកសំណើរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត ឬសរសេរមក hi@phkayai.com។',
+      privacyNote: 'យើងប្រើអ៊ីមែលរបស់អ្នក ដើម្បីទាក់ទងអំពីការប្រើប្រាស់មុនតែប៉ុណ្ណោះ។',
+      privacyLink: 'គោលការណ៍ឯកជនភាព',
     },
     content: {
       sections: [
