@@ -21,7 +21,7 @@ export const LEGAL_FACTS = {
   requestRecordRetention: '30 days [[confirm, KAN-147]]',
   securityRetention: '180 days [[confirm, KAN-147]]',
   financialRetention: '[[years required by Cambodian tax law]]',
-  launchProviders: '[[final launch list, e.g. OpenAI, Google, DeepSeek served by Phkay, Anthropic Claude with your own key]]',
+  launchProviders: '[[final launch list, e.g. OpenAI, Google, Anthropic and DeepSeek, all served through Phkay]]',
   hostingProviders: '[[hosting, database and email providers]]',
 } as const;
 
@@ -80,7 +80,7 @@ export const TERMS: LegalDoc = {
         list(
           'Each request goes to the provider of the model you choose or that your route selects. That provider receives the request content and processes it under its own terms.',
           'When you use a provider through Phkay, you also agree to follow that provider\'s usage policies, listed in the Acceptable Use Policy.',
-          'Bring your own key (BYOK): when you connect your own provider key, your agreement with that provider applies and the provider bills you directly. Phkay only routes and records the request.',
+          'Phkay connects to each provider through its own accounts and pays the provider; you do not need an account or key with the provider, and you pay Phkay for usage. [[confirm resale rights with each provider, KAN-51]]',
           'Providers can change, limit or withdraw models. We may add or remove models and will give notice where we can.',
         ),
       ],
@@ -183,7 +183,7 @@ export const PRIVACY: LegalDoc = {
             ['Early-access sign-up: your email address', 'Tell you when Phkay opens', 'Until you ask us to remove it, or 12 months after launch [[confirm]]'],
             ['Account: email, optional name, password hash or Google sign-in id, two-step secrets', 'Sign you in and protect your account', 'Account life'],
             ['Workspace: name, members, roles, limits, routing settings', 'Run your workspace', 'Account life'],
-            ['API keys: a hash and the last 4 characters; your own provider keys, stored encrypted', 'Check requests; reach your provider', 'Until you delete the key'],
+            ['API keys: a hash and the last 4 characters', 'Check requests', 'Until you delete the key'],
             ['Request records: time, key, model, route, status, latency, token counts and cost. No prompt or answer content', 'Billing, limits and your usage dashboard', `Raw records ${F.requestRecordRetention}; daily totals for account life`],
             ['Billing: top-ups, KHQR payment references from CamBill, invoices, balance', 'Take payment and keep financial records', F.financialRetention],
             ['Security history: sign-ins, failed attempts, key changes, with IP address and browser', 'Protect your account and investigate abuse', F.securityRetention],
@@ -228,7 +228,7 @@ export const PRIVACY: LegalDoc = {
       id: 'security',
       title: 'Security',
       blocks: [
-        p('Keys are stored as hashes, provider keys and secrets are encrypted, and sign-in attempts are limited. No system is perfectly secure: tell us at once if you suspect a problem. We will tell affected account holders about a data breach where the law requires it.'),
+        p('API keys are stored as hashes, secrets are encrypted, and sign-in attempts are limited. No system is perfectly secure: tell us at once if you suspect a problem. We will tell affected account holders about a data breach where the law requires it.'),
       ],
     },
     {
@@ -287,7 +287,7 @@ export const ACCEPTABLE_USE: LegalDoc = {
         list(
           'OpenAI models: OpenAI Usage Policies.',
           'Google Gemini models: Google\'s Generative AI Prohibited Use Policy and the Gemini API terms.',
-          'Anthropic Claude models, with your own key: Anthropic\'s Usage Policy and your agreement with Anthropic.',
+          'Anthropic Claude models: Anthropic\'s Usage Policy.',
           'Open-weight models served by Phkay, such as DeepSeek: the model\'s licence and its use restrictions.',
         ),
         p('[[link each policy once the launch provider list is final]]'),
