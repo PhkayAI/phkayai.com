@@ -391,9 +391,9 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'Set budgets, request and token rates, concurrency, and model allowlists at the levels your workspace needs.',
         },
         {
-          title: 'Choose a provider connection',
-          highlight: 'provider',
-          body: 'BYOK requests do not draw Phkay workspace credits. Platform-managed requests use workspace credits; provider terms still apply.',
+          title: 'One account for every provider',
+          highlight: 'every provider',
+          body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
         },
         {
           title: 'Request records are payload-free',
@@ -537,8 +537,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Set budgets, request and token rates, concurrency, and model allowlists at the levels your workspace needs.',
             },
             {
-              title: 'Choose a provider connection',
-              body: 'BYOK requests do not draw Phkay workspace credits. Platform-managed requests use workspace credits; provider terms still apply.',
+              title: 'One account for every provider',
+              body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
             },
             {
               title: 'Request records are payload-free',
@@ -769,9 +769,9 @@ export const COPY: Record<Locale, SiteCopy> = {
           body: 'កំណត់ថវិកា អត្រាសំណើ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូដែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
         },
         {
-          title: 'ជ្រើសរើសការភ្ជាប់អ្នកផ្តល់សេវា',
-          highlight: 'អ្នកផ្តល់សេវា',
-          body: 'សំណើ BYOK មិនកាត់ឥណទានកន្លែងការងារ Phkay ទេ។ សំណើដែលគ្រប់គ្រងដោយវេទិកាប្រើឥណទានកន្លែងការងារ ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
+          title: 'គណនីតែមួយសម្រាប់អ្នកផ្តល់សេវាទាំងអស់',
+          highlight: 'អ្នកផ្តល់សេវាទាំងអស់',
+          body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
         },
         {
           title: 'កំណត់ត្រាសំណើគ្មានទិន្នន័យមាតិកា',
@@ -915,8 +915,8 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'កំណត់ថវិកា អត្រាសំណើ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូដែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
             },
             {
-              title: 'ជ្រើសរើសការភ្ជាប់អ្នកផ្តល់សេវា',
-              body: 'សំណើ BYOK មិនកាត់ឥណទានកន្លែងការងារ Phkay ទេ។ សំណើដែលគ្រប់គ្រងដោយវេទិកាប្រើឥណទានកន្លែងការងារ ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
+              title: 'គណនីតែមួយសម្រាប់អ្នកផ្តល់សេវាទាំងអស់',
+              body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
             },
             {
               title: 'កំណត់ត្រាសំណើគ្មានទិន្នន័យមាតិកា',
