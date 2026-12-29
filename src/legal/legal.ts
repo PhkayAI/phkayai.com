@@ -12,16 +12,16 @@ export const LEGAL_STATUS: LegalStatus = 'draft';
 /** Facts the pages depend on. Decided in KAN-146 (company) and KAN-147 (data promises). */
 export const LEGAL_FACTS = {
   updated: '[[date of publication]]',
-  company: '[[legal entity name, KAN-146]]',
-  registration: '[[registration number and address, KAN-146]]',
+  company: 'Phkay [[legal entity name once commercial registration is complete, KAN-146]]',
+  registration: 'Phnom Penh, Cambodia [[registration number and full address once registered, KAN-146]]',
   contactEmail: 'hi@phkayai.com',
-  privacyEmail: '[[privacy contact, KAN-146]]',
-  abuseEmail: '[[abuse contact, KAN-146]]',
+  privacyEmail: 'hi@phkayai.com',
+  abuseEmail: 'hi@phkayai.com',
   refundRule: '[[refund rule for unused credits, KAN-147]]',
   requestRecordRetention: '30 days [[confirm, KAN-147]]',
   securityRetention: '180 days [[confirm, KAN-147]]',
-  financialRetention: '[[years required by Cambodian tax law]]',
-  launchProviders: '[[final launch list, e.g. OpenAI, Google, Anthropic and DeepSeek, all served through Phkay]]',
+  financialRetention: 'As long as Cambodian tax and accounting rules require [[confirm the years]]',
+  launchProviders: 'OpenAI, Google, Anthropic, and Modal for the DeepSeek models Phkay runs [[confirm final launch list]]',
   hostingProviders: '[[hosting, database and email providers]]',
 } as const;
 
@@ -78,7 +78,7 @@ export const TERMS: LegalDoc = {
       title: 'Models and providers',
       blocks: [
         list(
-          'Each request goes to the provider of the model you choose or that your route selects. That provider receives the request content and processes it under its own terms.',
+          'Each request goes to the provider of the model you choose or that your route selects. That provider receives the request content and processes it under its own terms. The Privacy Policy lists how long each provider keeps it.',
           'When you use a provider through Phkay, you also agree to follow that provider\'s usage policies, listed in the Acceptable Use Policy.',
           'Phkay connects to each provider through its own accounts and pays the provider; you do not need an account or key with the provider, and you pay Phkay for usage. [[confirm resale rights with each provider, KAN-51]]',
           'Providers can change, limit or withdraw models. We may add or remove models and will give notice where we can.',
@@ -105,7 +105,7 @@ export const TERMS: LegalDoc = {
           'You keep your rights in what you send (input) and, as between you and Phkay, in what models return (output). Provider terms may set further rules on outputs.',
           'You must have the right to send your input, including any personal data in it.',
           'Model output can be wrong, incomplete or offensive. Check it before you rely on it, especially for medical, legal, financial or safety decisions.',
-          'We do not use your input or output to train models. [[confirm, KAN-147]]',
+          'We do not store your input or output (see Zero Data Retention in the Privacy Policy) and do not use it to train models. [[confirm, KAN-147]]',
         ),
       ],
     },
@@ -146,7 +146,7 @@ export const TERMS: LegalDoc = {
       id: 'law',
       title: 'Governing law',
       blocks: [
-        p('The laws of the Kingdom of Cambodia govern these terms, and its courts decide disputes. Rights that the law does not let you waive are unaffected. [[confirm with the entity chosen in KAN-146]]'),
+        p('The laws of the Kingdom of Cambodia govern these terms, and its courts decide disputes. Rights that the law does not let you waive are unaffected. [[confirm once the company is registered, KAN-146]]'),
       ],
     },
     {
@@ -163,7 +163,7 @@ export const PRIVACY: LegalDoc = {
   slug: 'privacy',
   title: 'Privacy Policy',
   description: 'How Phkay handles personal data.',
-  intro: 'How Phkay handles personal data. We do not sell it, we do not store your prompts or model answers in our request records, and we do not use them to train models. [[confirm, KAN-147]]',
+  intro: 'How Phkay handles personal data. We do not sell it. Under Zero Data Retention we do not store the content of your requests or model answers, and we do not use it to train models. [[confirm, KAN-147]]',
   sections: [
     {
       id: 'responsible',
@@ -184,9 +184,9 @@ export const PRIVACY: LegalDoc = {
             ['Account: email, optional name, password hash or Google sign-in id, two-step secrets', 'Sign you in and protect your account', 'Account life'],
             ['Workspace: name, members, roles, limits, routing settings', 'Run your workspace', 'Account life'],
             ['API keys: a hash and the last 4 characters', 'Check requests', 'Until you delete the key'],
-            ['Request records: time, key, model, route, status, latency, token counts and cost. No prompt or answer content', 'Billing, limits and your usage dashboard', `Raw records ${F.requestRecordRetention}; daily totals for account life`],
-            ['Billing: top-ups, KHQR payment references from CamBill, invoices, balance', 'Take payment and keep financial records', F.financialRetention],
-            ['Security history: sign-ins, failed attempts, key changes, with IP address and browser', 'Protect your account and investigate abuse', F.securityRetention],
+            ['Request records: time, workspace, API key id, model, route, status code, latency, tokens in and out, and cost. No request or answer content', 'Billing, limits and your usage dashboard', `Raw records ${F.requestRecordRetention}; daily totals for account life`],
+            ['Billing: credit ledger, holds, top-ups, KHQR payment references from CamBill, invoices, balance', 'Take payment and keep financial records', F.financialRetention],
+            ['Security history: sign-ins, failed attempts, key changes, rate-limit hits and blocked keys, with IP address and browser. No request content', 'Protect your account and investigate abuse', F.securityRetention],
             ['Support messages', 'Answer you', '[[retention period]]'],
           ],
         },
@@ -204,10 +204,32 @@ export const PRIVACY: LegalDoc = {
       ],
     },
     {
-      id: 'prompts',
-      title: 'Prompts and answers',
+      id: 'zero-data-retention',
+      title: 'Zero Data Retention',
       blocks: [
-        p('The content of each request goes to the model provider that serves it and comes back to you. Phkay does not write that content to its request records or logs. While a request is in flight it passes through our servers\' memory. Each provider handles the content under its own terms, which can include keeping it for a period for abuse checks. [[confirm no debug or error logging stores bodies, KAN-147]]'),
+        p('Phkay does not write the content of your requests to disk. That covers:'),
+        list(
+          'prompts, messages, system instructions, tool calls and tool results;',
+          'model answers, streamed or not;',
+          'uploaded files and images;',
+          'error logs, traces and debug logs, which hold no request or answer bodies and no headers that carry keys.',
+        ),
+        p('Content stays in our servers\' memory only while a request is in flight, and we do not cache it to disk. We do not use it to train models and do not pass it on for training.'),
+        p('If you ask us to help debug a request, we see its content only after you turn on support access for a set time, which ends by itself. [[confirm how support access works, KAN-147]]'),
+      ],
+    },
+    {
+      id: 'provider-retention',
+      title: 'Model providers and retention',
+      blocks: [
+        p('Phkay serves every model through its own provider accounts. Zero Data Retention holds end to end only where the provider that serves a request keeps no content either.'),
+        list(
+          'OpenAI: [[confirm zero data retention is approved on Phkay\'s account; without it, OpenAI may keep content for abuse monitoring]]',
+          'Google Gemini: [[confirm the product and settings that turn off logging and caching]]',
+          'Anthropic Claude: [[confirm zero data retention terms on Phkay\'s account]]',
+          'DeepSeek, run by Phkay on Modal: [[confirm Modal keeps no request logs]]',
+        ),
+        p('A model route that cannot meet Zero Data Retention is labelled in the console, and a workspace that turns Zero Data Retention on cannot use it. [[confirm gateway behaviour, KAN-147]]'),
       ],
     },
     {
@@ -215,7 +237,7 @@ export const PRIVACY: LegalDoc = {
       title: 'Who receives data',
       blocks: [
         list(
-          `Model providers you use: ${F.launchProviders}, for the request content.`,
+          `Model providers that serve your requests: ${F.launchProviders}, for the request content while it is processed.`,
           'CamBill, run by Cubis, for KHQR top-ups: amount, reference and your account id.',
           `${F.hostingProviders}, to run the service and send account emails.`,
           'Google, when you choose "Continue with Google": your email address, name and account id.',
@@ -249,7 +271,7 @@ export const PRIVACY: LegalDoc = {
       id: 'changes',
       title: 'Changes and contact',
       blocks: [
-        p(`We publish changes as a new version with a new date and ask account holders to accept material changes when they next sign in. Questions: ${F.contactEmail}.`),
+        p(`We publish changes as a new version with a new date and ask account holders to accept material changes when they next sign in. Questions: ${F.contactEmail}. ${F.company}, ${F.registration}.`),
       ],
     },
   ],
