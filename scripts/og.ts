@@ -9,8 +9,8 @@ const font = (pkg: string, file: string) =>
   fs.readFileSync(path.join(root, 'node_modules/@fontsource', pkg, 'files', file));
 
 const fonts = [
-  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff'), weight: 700 as const, style: 'normal' as const },
-  { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500 as const, style: 'normal' as const },
+  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff2'), weight: 700 as const, style: 'normal' as const },
+  { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff2'), weight: 500 as const, style: 'normal' as const },
 ];
 
 const INK = '#21182C';
