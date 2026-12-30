@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { LandingStatus } from '../lib/landingControls';
 import { usePrefersReducedMotion } from '../lib/use-prefers-reduced-motion';
 import { CursorStarfield } from './CursorStarfield';
+import { EarlyAccessForm } from './EarlyAccessForm';
 import { LandingAuthButton } from './LandingAuthButton';
+import { SITE_META } from '../lib/i18n';
 import { mountHeroStar } from './hero-star/hero-star';
 import { createWordmarkCloud } from './hero-star/wordmark-cloud';
 import { PhkayMark } from './ProviderIcons';
@@ -77,11 +79,15 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
                   ? copy.footer.comingSoon
                   : copy.footer.registerCopy}
               </p>
-              <LandingAuthButton
-                status={landingStatus}
-                action="signup"
-                placement="footer"
-              />
+              {landingStatus === 'register' ? (
+                <LandingAuthButton
+                  status={landingStatus}
+                  action="signup"
+                  placement="footer"
+                />
+              ) : (
+                <EarlyAccessForm placement="footer" />
+              )}
             </div>
             <div>
               <h3>{copy.footer.platform}</h3>
@@ -105,10 +111,12 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
       <div className="footer-bottom-shell">
         <div className="footer-bottom page-shell">
           <p>© {new Date().getFullYear()} Phkay</p>
-          <div className="footer-legal">
-            <span>{copy.footer.terms}</span>
-            <span>{copy.footer.privacy}</span>
-          </div>
+          <nav className="footer-legal" aria-label={copy.footer.legalAria}>
+            <a href="/terms/">{copy.footer.terms}</a>
+            <a href="/privacy/">{copy.footer.privacy}</a>
+            <a href="/acceptable-use/">{copy.footer.acceptableUse}</a>
+            <a href={`mailto:${SITE_META.email}`}>{copy.footer.contact}</a>
+          </nav>
           <p aria-hidden="true" />
         </div>
       </div>

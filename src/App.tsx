@@ -7,6 +7,7 @@ import { AgenticTitle } from './components/AgenticTitle';
 import { AgentTrace } from './components/AgentTrace';
 import { ApiLanesSection } from './components/ApiLanesSection';
 import { HeroStar3D } from './components/HeroStar3D';
+import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { LandingAuthButton } from './components/LandingAuthButton';
 import { PreflightSimulator } from './components/PreflightSimulator';
 import {
@@ -104,7 +105,7 @@ export default function App() {
 
             <nav className="site-nav" aria-label={copy.nav.mainNavAria}>
               <a href="#about">{copy.nav.models}</a>
-              <a href="#docs">{copy.nav.pricing}</a>
+              <a href="#apis">{copy.nav.api}</a>
               <a
                 href={`${localizedPath(otherLocale, window.location.pathname)}${window.location.search}${window.location.hash}`}
                 hrefLang={otherLocale}
@@ -143,11 +144,15 @@ export default function App() {
               <p className="hero-copy">{copy.hero.description}</p>
 
               <div className="hero-actions">
-                <LandingAuthButton
-                  status={landingStatus}
-                  action="signup"
-                  placement="hero"
-                />
+                {landingStatus === 'register' ? (
+                  <LandingAuthButton
+                    status={landingStatus}
+                    action="signup"
+                    placement="hero"
+                  />
+                ) : (
+                  <EarlyAccessForm placement="hero" />
+                )}
                 <Button
                   variant="ghost"
                   size="lg"

@@ -2188,7 +2188,122 @@
 
 .footer-legal {
   display: flex;
-  gap: clamp(12px, 3vw, 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(12px, 3vw, 24px);
+}
+
+.footer-legal a {
+  color: var(--muted-text);
+  transition: color 160ms ease;
+}
+
+.footer-legal a:is(:hover, :focus-visible) {
+  color: var(--petal);
+}
+
+/* Early-access email form, shown while the console is "coming soon". */
+.early-access {
+  width: 100%;
+  max-width: 480px;
+}
+
+.early-access-footer {
+  margin-top: 22px;
+}
+
+.early-access-row {
+  display: flex;
+  gap: 8px;
+}
+
+.early-access-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.early-access-input::placeholder {
+  color: var(--muted-text);
+}
+
+.early-access-input:focus-visible {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ember) 30%, transparent);
+}
+
+.early-access-input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.early-access-note,
+.early-access-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.early-access-note {
+  color: var(--muted-text);
+}
+
+.early-access-note a {
+  color: var(--petal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.early-access-error {
+  color: var(--destructive);
+}
+
+.early-access.is-joined {
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklch, var(--ember) 35%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+}
+
+.early-access-confirmed {
+  margin: 0;
+  font-weight: 600;
+}
+
+.early-access-email {
+  margin: 4px 0 0;
+  color: var(--muted-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.early-access-another {
+  margin-top: 8px;
+  color: var(--petal);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footer-nav .early-access a,
+.footer-nav .early-access-another {
+  display: inline;
+  min-height: 0;
+}
+
+@media (width <= 480px) {
+  .early-access-row {
+    flex-direction: column;
+  }
 }
 
 .footer-bottom > :last-child {

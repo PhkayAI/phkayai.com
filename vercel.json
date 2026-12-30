@@ -66,6 +66,16 @@
       "source": "/km/index.html",
       "destination": "/km/",
       "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/km/about/",
+      "destination": "/km/",
+      "permanent": true
     }
   ]
 }

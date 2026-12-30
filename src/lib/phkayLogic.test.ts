@@ -16,13 +16,13 @@ test('evaluateGuardrails blocks runaway loop when $1.00 cap is armed and clears 
   assert.equal(blocked.pass, false);
   assert.equal(blocked.blockedBy, 'cap');
   assert.equal(blocked.title, 'Blocked pre-flight');
-  assert.match(blocked.note, /Cap decision logged · prompt payload discarded/);
+  assert.match(blocked.note, /Cap decision logged · content not stored/);
 
   const cleared = evaluateGuardrails('runaway', { ...allOn, cap: false, logs: false });
   assert.equal(cleared.pass, true);
   assert.equal(cleared.blockedBy, undefined);
   assert.equal(cleared.title, 'Cleared pre-flight');
-  assert.match(cleared.note, /prompt payload kept/);
+  assert.match(cleared.note, /non-ZDR routes allowed/);
 });
 
 test('evaluateGuardrails enforces model allowlist and tool sandbox independently', () => {

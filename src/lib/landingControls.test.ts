@@ -52,9 +52,9 @@ test('validateConsoleOrigin allows loopback HTTP only outside production and req
   assert.equal(validateConsoleOrigin('http://localhost:3010', false), 'http://localhost:3010');
   assert.equal(validateConsoleOrigin('http://127.0.0.1:3010', false), 'http://127.0.0.1:3010');
   assert.equal(validateConsoleOrigin('http://localhost:3010', true), null);
-  assert.equal(validateConsoleOrigin('http://console.phkay.ai', false), null);
-  assert.equal(validateConsoleOrigin('https://console.phkay.ai', true), 'https://console.phkay.ai');
-  assert.equal(validateConsoleOrigin('https://console.phkay.ai/path', true), null);
+  assert.equal(validateConsoleOrigin('http://console.phkayai.com', false), null);
+  assert.equal(validateConsoleOrigin('https://console.phkayai.com', true), 'https://console.phkayai.com');
+  assert.equal(validateConsoleOrigin('https://console.phkayai.com/path', true), null);
   assert.equal(validateConsoleOrigin('javascript:alert(1)', false), null);
 });
 
@@ -64,8 +64,8 @@ test('buildConsoleAuthUrl maps signin and signup paths safely', () => {
     'http://localhost:3010/sign-in',
   );
   assert.equal(
-    buildConsoleAuthUrl('signup', 'https://console.phkay.ai', true),
-    'https://console.phkay.ai/sign-up',
+    buildConsoleAuthUrl('signup', 'https://console.phkayai.com', true),
+    'https://console.phkayai.com/sign-up',
   );
   assert.equal(buildConsoleAuthUrl('signin', 'http://evil.example', true), null);
 });
