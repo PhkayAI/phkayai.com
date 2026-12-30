@@ -1,6 +1,7 @@
 export type Locale = 'en' | 'km';
 
 interface UsageCardCopy {
+  /** The newline separates the two display lines in each language. */
   title: string;
   highlight: string;
   body: string;
@@ -41,8 +42,9 @@ export interface SiteCopy {
   };
   agentic: {
     sectionAria: string;
-    titleLines: readonly string[];
-    accentWords: readonly string[];
+    titleLine1: string;
+    titlePrefix: string;
+    titleAccent: string;
     rows: {
       models: { title: string; body: string };
       guards: { title: string; body: string };
@@ -215,8 +217,9 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     agentic: {
       sectionAria: 'Agentic platform details',
-      titleLines: ['One agentic', 'platform on one', 'clean gateway.'],
-      accentWords: ['agentic', 'platform', 'gateway'],
+      titleLine1: 'One agentic platform',
+      titlePrefix: 'on one ',
+      titleAccent: 'clean gateway.',
       rows: {
         models: {
           title: 'One gateway for multi-model agents',
@@ -386,22 +389,22 @@ export const COPY: Record<Locale, SiteCopy> = {
         'See how access, provider billing and request records work before you connect.',
       cards: [
         {
-          title: 'Limits apply before dispatch',
+          title: 'Limits apply\nbefore dispatch',
           highlight: 'before',
           body: 'Set budgets, request and token rates, concurrency, and model allowlists at the levels your workspace needs.',
         },
         {
-          title: 'One account for every provider',
+          title: 'One account for\nevery provider',
           highlight: 'every provider',
           body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
         },
         {
-          title: 'Zero Data Retention for request content',
+          title: 'Zero Data Retention\nfor request content',
           highlight: 'Zero Data Retention',
           body: 'Phkay never writes prompts, answers, files or debug bodies to disk. Records keep only metadata such as model, status, latency, tokens and cost. Raw metadata expires after 30 days.',
         },
         {
-          title: 'Each attempt is accounted for',
+          title: 'Each attempt is\naccounted for',
           highlight: 'attempt',
           body: 'Phkay checks each request and places a hold before dispatch, then settles from valid provider-reported usage.',
         },
@@ -583,8 +586,9 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     agentic: {
       sectionAria: 'ព័ត៌មានលម្អិតវេទិកា Agentic',
-      titleLines: ['វេទិកា Agentic', 'តែមួយ លើច្រក', 'ចូលស្អាត។'],
-      accentWords: ['Agentic', 'តែមួយ', 'ស្អាត'],
+      titleLine1: 'វេទិកា Agentic តែមួយ',
+      titlePrefix: 'លើ',
+      titleAccent: 'ច្រកចូលស្អាត។',
       rows: {
         models: {
           title: 'ច្រកចូលតែមួយសម្រាប់ភ្នាក់ងារ multi-model',
@@ -764,22 +768,22 @@ export const COPY: Record<Locale, SiteCopy> = {
         'មើលពីរបៀបដែលការចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាសំណើដំណើរការ មុនពេលអ្នកភ្ជាប់។',
       cards: [
         {
-          title: 'ដែនកំណត់ត្រូវបានអនុវត្តមុនពេលបញ្ជូន',
+          title: 'ដែនកំណត់ត្រូវបាន\nអនុវត្តមុនពេលបញ្ជូន',
           highlight: 'មុនពេល',
           body: 'កំណត់ថវិកា អត្រាសំណើ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូដែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
         },
         {
-          title: 'គណនីតែមួយសម្រាប់អ្នកផ្តល់សេវាទាំងអស់',
+          title: 'គណនីតែមួយសម្រាប់\nអ្នកផ្តល់សេវាទាំងអស់',
           highlight: 'អ្នកផ្តល់សេវាទាំងអស់',
           body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
         },
         {
-          title: 'Zero Data Retention សម្រាប់មាតិកាសំណើ',
+          title: 'Zero Data Retention\nសម្រាប់មាតិកាសំណើ',
           highlight: 'Zero Data Retention',
           body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែទិន្នន័យមេតា ដូចជាម៉ូដែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
         },
         {
-          title: 'រាល់ការព្យាយាមមានគណនេយ្យ',
+          title: 'រាល់ការព្យាយាម\nមានគណនេយ្យ',
           highlight: 'ការព្យាយាម',
           body: 'Phkay ពិនិត្យរាល់សំណើ និងកក់ទុកមុនពេលបញ្ជូន បន្ទាប់មកទូទាត់តាមការប្រើប្រាស់ដែលអ្នកផ្តល់សេវារាយការណ៍ដែលមានសុពលភាព។',
         },

@@ -16,7 +16,9 @@ const esc = (value: string): string =>
 /** Self-hosted brand fonts paint the first screen, so fetch them early. */
 function fontPreloads(route: PageRoute): string[] {
   const fonts = ['/fonts/space-grotesk.woff2', '/fonts/inter.woff2'];
-  if (route.locale === 'km') fonts.push('/fonts/noto-sans-khmer-khmer.woff2');
+  if (route.locale === 'km') {
+    fonts.push('/fonts/khmer-os-muol-light.woff2', '/fonts/khmer-os-siem-reap.woff2');
+  }
   return fonts.map(
     (font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin />`,
   );

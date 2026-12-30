@@ -54,7 +54,7 @@ export default function App() {
         trigger: pin,
         start: () => `top ${headerOffset()}px`,
         endTrigger: title,
-        end: () => `top ${headerOffset()}px`,
+        end: () => 'top 0px',
         pin: true,
         pinSpacing: false,
         anticipatePin: 1,
@@ -80,17 +80,23 @@ export default function App() {
       });
     }, stack);
 
-    const refresh = () => ScrollTrigger.refresh();
-    const raf = window.requestAnimationFrame(refresh);
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(refresh).catch(() => {});
-    }
     return () => {
-      window.cancelAnimationFrame(raf);
       pin.style.visibility = '';
       ctx.revert();
     };
   }, [prefersReducedMotion]);
+
+  // The hero form and translated text can shift the usage cards after first paint.
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const refresh = () => ScrollTrigger.refresh();
+    const raf = window.requestAnimationFrame(refresh);
+    document.fonts?.addEventListener('loadingdone', refresh);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      document.fonts?.removeEventListener('loadingdone', refresh);
+    };
+  }, [landingStatus, locale, prefersReducedMotion]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

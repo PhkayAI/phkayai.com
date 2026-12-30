@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/poppins/900.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -41,18 +40,30 @@
   font-display: block;
 }
 
+/* Khmer OS Siem Reap v5.0, converted from KhmerOS_siemreap.ttf (LGPL).
+   Restricted to the Khmer blocks so Latin text keeps using Inter / Space Grotesk. */
 @font-face {
-  font-family: "Noto Sans Khmer";
-  src: url("/fonts/noto-sans-khmer-khmer.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Khmer OS Siem Reap";
+  src: url("/fonts/khmer-os-siem-reap.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+/* Khmer OS Muol Light v5.0, converted from KhmerOS_muollight.ttf (LGPL).
+   Khmer display face for headings on the Khmer site only. */
+@font-face {
+  font-family: "Khmer OS Muol Light";
+  src: url("/fonts/khmer-os-muol-light.woff2") format("woff2");
+  font-weight: 400;
   font-display: block;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
 }
 
 @theme inline {
-  --font-sans: "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Space Grotesk", "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -135,9 +146,182 @@
   --target: 34px;
   --target-sm: var(--target);
   --control: var(--target);
-  --font-display: "Space Grotesk", "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* Khmer headings use Khmer OS Muol Light; Latin runs inside them keep Space Grotesk / Inter. */
+:root[lang="km"] {
+  --font-title: "Space Grotesk", "Inter", "Khmer OS Muol Light", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --km-hero-size: clamp(24px, 6vw, 28px);
+  --km-heading-size: clamp(20px, 5.5vw, 24px);
+  --km-closing-size: clamp(22px, 6vw, 26px);
+  --km-body-size: clamp(14px, 3.8vw, 15px);
+}
+
+@media (width > 680px) {
+  :root[lang="km"] {
+    --km-hero-size: clamp(36px, 2.8vw, 42px);
+    --km-heading-size: clamp(28px, 2.5vw, 34px);
+    --km-closing-size: clamp(32px, 3vw, 40px);
+    --km-body-size: clamp(15px, 1.3vw, 17px);
+  }
+}
+
+/* Tight Latin tracking and line-height break Khmer clusters, and Muol Light only
+   has a 400 weight — keep its natural spacing and skip synthetic bold. */
+:root[lang="km"] :is(
+  .hero-content h1,
+  .section-heading h2,
+  .agentic-copy :is(h2, h3),
+  .agentic-title,
+  .usage-heading-copy h2,
+  .usage-story-card h3,
+  .closing-cta h2,
+  .footer-nav h3
+) {
+  font-synthesis-weight: none;
+  letter-spacing: normal;
+}
+
+:root[lang="km"] .hero-layout {
+  column-gap: 32px;
+}
+
+:root[lang="km"] .hero-content h1 {
+  font-size: var(--km-hero-size);
+  line-height: 1.45;
+}
+
+:root[lang="km"] .hero-content h1 span {
+  display: inline-block;
+}
+
+:root[lang="km"] :is(.section-heading h2, .agentic-copy :is(h2, h3), .usage-heading-copy h2, .closing-cta h2) {
+  font-size: var(--km-heading-size);
+  line-height: 1.5;
+  text-box: normal;
+}
+
+:root[lang="km"] .closing-cta h2 {
+  font-size: var(--km-closing-size);
+}
+
+:root[lang="km"] :is(.hero-copy, .agentic-copy p, .usage-story-desc p, .section-note, .footer-cta-copy) {
+  font-size: var(--km-body-size);
+  line-height: 1.65;
+  letter-spacing: normal;
+  text-box: normal;
+}
+
+:root[lang="km"] .agentic-copy p {
+  max-width: 430px;
+}
+
+:root[lang="km"] .agentic-title {
+  font-size: var(--km-hero-size);
+  line-height: 1.5;
+}
+
+/* Size each story title to the widest Khmer line (9cqi) and let it grow with
+   the panel height (17cqh) so the card fills its top/bottom space. */
+:root[lang="km"] .usage-story .usage-story-card h3 {
+  font-size: min(9cqi, 17cqh);
+  line-height: 1.45;
+}
+
+:root[lang="km"] .usage-highlight::before {
+  white-space: normal;
+}
+
+/* Let the long Khmer usage heading stay on one line on desktop: lift the 720px
+   cap, trim the header inset and lower the smallest desktop size a little. */
+@media (width > 680px) {
+  :root[lang="km"] .usage-story-head {
+    padding-inline: 12px;
+  }
+
+  :root[lang="km"] .usage-heading-copy,
+  :root[lang="km"] .usage-heading-copy h2 {
+    max-width: none;
+  }
+
+  :root[lang="km"] .usage-heading-copy h2 {
+    font-size: clamp(24px, 2.5vw, 34px);
+  }
+}
+
+:root[lang="km"] .footer-nav h3 {
+  font-family: var(--font-title);
+  font-size: 14px;
+}
+
+:root[lang="km"] .site-nav,
+:root[lang="km"] :is(.site-nav, .hero-actions, .footer-nav) [data-slot="button"] {
+  font-size: 13px;
+}
+
+:root[lang="km"] :is(.workflow-node strong, .audit-heading h4, .guard-result strong) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+@media (width <= 400px) {
+  :root[lang="km"] .hero-layout {
+    padding-inline: 12px;
+  }
+
+  :root[lang="km"] :is(.site-header, .site-nav) {
+    gap: 8px;
+  }
+
+  :root[lang="km"] .site-nav [data-slot="button"] {
+    padding-inline: 8px;
+  }
+
+  :root[lang="km"] .site-nav button:disabled {
+    min-width: 0;
+    height: auto;
+    min-height: 32px;
+    flex-shrink: 1;
+    white-space: normal;
+    text-wrap: balance;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  :root[lang="km"] .site-nav > a {
+    flex-shrink: 0;
+  }
+
+  :root[lang="km"] .hero-actions [data-slot="button"] {
+    padding-inline: 12px;
+  }
+}
+
+@media (width <= 480px) {
+  :root[lang="km"] .code-window-bar {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+
+  :root[lang="km"] .code-window-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  :root[lang="km"] .footer-bottom {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 8px;
+  }
+
+  :root[lang="km"] .footer-bottom > [aria-hidden] {
+    display: none;
+  }
 }
 
 :root[data-theme="light"] {
@@ -351,7 +535,7 @@
 .hero-content h1 {
   max-width: 720px;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: clamp(32px, 3.85vw, 54px);
   font-weight: 560;
   letter-spacing: -0.055em;
@@ -536,7 +720,7 @@
 .section-heading h2 {
   max-width: 480px;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: clamp(32px, 5vw, 52px);
   font-weight: 520;
   letter-spacing: -0.06em;
@@ -576,7 +760,7 @@
   max-width: 490px;
   margin: 0;
   text-wrap: balance;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: clamp(26px, 3.6cqi, 38px);
   font-weight: 520;
   letter-spacing: -.055em;
@@ -1341,7 +1525,7 @@
 .api-section .section-heading h2 {
   max-width: 720px;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 520;
   letter-spacing: -0.055em;
@@ -1377,7 +1561,7 @@
   z-index: 0;
 }
 
-/* Title-only full-bleed floating page that slides over the pinned request path. */
+/* The title and its illustration share one full-height floating panel. */
 .agentic-title-track {
   position: relative;
   z-index: 3;
@@ -1385,84 +1569,138 @@
 
 .agentic-title-panel {
   position: relative;
-  z-index: 2;
-  display: flex;
-  width: 100%;
-  height: calc(100lvh - 88px);
-  min-height: 0;
-  margin-inline: 0;
-  padding: 48px 0;
-  align-items: center;
-  justify-content: center;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: #1c1c1c;
-  box-shadow: 0 36px 90px rgb(0 0 0 / 45%);
-  box-sizing: border-box;
+  height: 100lvh;
+  scroll-margin-top: -6rem;
+  border-block: 1px solid var(--border);
+  background: var(--background);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 25%);
   overflow: hidden;
 }
 
 .agentic-title-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  padding-top: 88px;
   padding-inline: 32px;
-  box-sizing: border-box;
+  border-inline: 1px solid var(--border);
 }
 
 .agentic-title {
-  position: relative;
-  width: 100%;
   margin: 0;
+  padding-block: min(48px, 6svh);
+  border-bottom: 1px solid var(--border);
   color: var(--foreground);
-  font-family: "Poppins", sans-serif;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 0.9;
-  text-transform: uppercase;
+  font-family: var(--font-title);
+  font-size: clamp(32px, 5vw, 72px);
+  font-weight: 560;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
-.agentic-title-measure {
-  position: absolute;
-  top: 0;
-  left: 0;
-  visibility: hidden;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.agentic-title-lines {
-  display: block;
-  width: 100%;
-}
-
-.agentic-title-line {
-  position: relative;
-  display: block;
-  width: 100%;
-  text-align: justify;
-  text-align-last: justify;
-  white-space: nowrap;
-}
-
-.agentic-title-char {
-  visibility: hidden;
-}
-
-.agentic-title-char.is-visible {
-  visibility: visible;
-}
-
-.agentic-title-char.is-accent {
+.agentic-title-accent {
   color: var(--ember);
+  display: inline-block;
 }
 
-.agentic-title-cursor {
-  display: inline-block;
+.code-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.code-reveal canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.agentic-art {
   position: relative;
-  width: 0;
-  height: 0.82em;
-  margin-right: -0.08em;
-  border-left: 0.08em solid var(--ember);
-  vertical-align: -0.06em;
-  animation: terminal-caret 1s steps(2, start) infinite;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  container-type: size;
+}
+
+.agentic-flow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, black 14% 86%, transparent);
+}
+
+.agentic-flow path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.agentic-thread {
+  stroke: #ffffff;
+  stroke-width: 1;
+  opacity: 0.22;
+}
+
+.agentic-thread:nth-child(3n) {
+  opacity: 0.48;
+}
+
+.agentic-pulse {
+  stroke: var(--pulse-color, #ffffff);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 519.9;
+  animation: agentic-flow 6s linear infinite;
+}
+
+.agentic-pulse:nth-child(even) {
+  stroke: var(--pulse-color, #ffffff);
+  stroke-width: 2;
+  animation-duration: 8s;
+}
+
+@keyframes agentic-flow {
+  to { stroke-dashoffset: -520; }
+}
+
+.agentic-core {
+  position: relative;
+  width: min(124px, 32cqmin);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #151515 0%, var(--background) 72%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 0 56px rgb(255 255 255 / 5%);
+}
+
+.particle-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 18%));
+}
+
+.particle-logo:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agentic-pulse {
+    animation-play-state: paused;
+  }
 }
 
 /* Detail rows sit at the back, revealed from beneath the title page. */
@@ -1473,7 +1711,7 @@
 }
 
 .agentic-details-track:not(.is-static) {
-  margin-top: calc(-100lvh + 88px);
+  margin-top: -100lvh;
 }
 
 .agentic-details-shell {
@@ -1488,17 +1726,38 @@
 
 @media (width <= 680px) {
   .agentic-title-panel {
-    height: calc(100lvh - 76px);
-    min-height: 0;
-    padding: 32px 0;
+    height: 100lvh;
+    scroll-margin-top: -6rem;
   }
 
   .agentic-details-track:not(.is-static) {
-    margin-top: calc(-100lvh + 76px);
+    margin-top: -100lvh;
   }
 
   .agentic-title-inner {
+    padding-top: 76px;
     padding-inline: 18px;
+  }
+
+  .agentic-title {
+    padding-block: min(32px, 6svh);
+    font-size: clamp(32px, 8.2vw, 38px);
+  }
+
+  .agentic-flow {
+    mask-image: linear-gradient(transparent, black 15% 85%, transparent);
+  }
+
+  .agentic-flow g {
+    transform-origin: center;
+    transform: rotate(90deg);
+  }
+}
+
+/* Let narrower phones balance the English title across three lines. */
+@media (width < 386px) {
+  .agentic-title:lang(en) br {
+    display: none;
   }
 }
 
@@ -1774,13 +2033,14 @@
 }
 
 .usage-story {
+  --usage-inset: 32px;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   /* Panel container reaches the section edges without widening the section. */
-  width: calc(100% + 64px);
-  margin-inline: -32px;
+  width: calc(100% + 2 * var(--usage-inset));
+  margin-inline: calc(-1 * var(--usage-inset));
   height: min(760px, calc(100svh - 128px));
   min-height: 460px;
   padding: 16px 0 12px;
@@ -1793,7 +2053,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding: 0 24px 20px;
+  padding: 0 var(--usage-inset) 20px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1807,7 +2067,7 @@
   max-width: 720px;
   margin: 0;
   color: var(--foreground);
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 520;
   letter-spacing: -0.055em;
@@ -1830,6 +2090,11 @@
   overflow: hidden;
 }
 
+/* Short viewports must also leave room for the description in the pinned panel. */
+.usage-story:not(.is-static) .usage-story-stage {
+  container-type: size;
+}
+
 .usage-story-track {
   display: flex;
   width: 100%;
@@ -1838,6 +2103,7 @@
 }
 
 .usage-story-card {
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex: 0 0 100%;
@@ -1847,7 +2113,7 @@
   width: 100%;
   min-width: 0;
   height: 100%;
-  padding-right: 4vw;
+  padding-inline: var(--usage-inset);
   pointer-events: none;
 }
 
@@ -1855,14 +2121,13 @@
   max-width: 100%;
   margin: 0;
   color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: clamp(60px, 10vw, 128px);
+  font-family: var(--font-title);
+  /* Fit the longest localized line to the card's padded content width. */
+  font-size: min(10vw, 11.6cqi, 26cqh, 128px);
   font-weight: 600;
   letter-spacing: -0.065em;
   line-height: 0.94;
-  text-wrap: balance;
-  /* Every panel title is designed to wrap onto two balanced lines. */
-  max-inline-size: 100%;
+  white-space: pre-line;
 }
 
 /* Selection highlight sweeping across the word from left to right, then
@@ -1911,7 +2176,7 @@
 .usage-story-desc p {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(17px, 2.05vw, 28px);
+  font-size: clamp(17px, min(2.05vw, 7cqh), 28px);
   letter-spacing: -0.01em;
   line-height: 1.38;
   text-wrap: balance;
@@ -1944,7 +2209,7 @@
   flex: none;
   width: 100%;
   height: auto;
-  padding: 26px 0;
+  padding-block: 26px;
   border-top: 1px solid var(--border);
   pointer-events: auto;
 }
@@ -1955,7 +2220,7 @@
 }
 
 .usage-story.is-static .usage-story-card h3 {
-  font-size: clamp(32px, 5vw, 64px);
+  font-size: min(clamp(32px, 5vw, 64px), 11.6cqi);
   font-weight: 600;
 }
 
@@ -2007,7 +2272,7 @@
 }
 
 .closing-cta h2 {
-  font: 520 clamp(34px, 4vw, 58px) / 1.08 var(--font-display);
+  font: 520 clamp(34px, 4vw, 58px) / 1.08 var(--font-title);
   letter-spacing: -0.055em;
   text-wrap: balance;
   color: var(--foreground);
@@ -2449,8 +2714,7 @@
   }
 
   .usage-story {
-    width: calc(100% + 36px);
-    margin-inline: -18px;
+    --usage-inset: 18px;
     height: min(700px, calc(100svh - 106px));
     min-height: 430px;
     padding: 12px 0 8px;
@@ -2460,7 +2724,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    padding: 0 14px 14px;
+    padding-bottom: 14px;
   }
 
   .usage-heading-copy p {
@@ -2471,12 +2735,7 @@
     margin-top: 16px;
   }
 
-  .usage-story-card {
-    padding-right: 0;
-  }
-
   .usage-story-card h3 {
-    font-size: clamp(34px, 9.4vw, 70px);
     line-height: 0.96;
   }
 

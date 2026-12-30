@@ -87,6 +87,7 @@ export default defineConfig(({ mode }) => {
     env.VITE_CONSOLE_ORIGIN ?? process.env.VITE_CONSOLE_ORIGIN,
   );
   const proxy = createUiControlsProxy(consoleTarget);
+  const devPort = Number(env.VITE_PORT) || Number(process.env.PORT) || 3000;
 
   return {
     plugins: [
@@ -118,8 +119,8 @@ export default defineConfig(({ mode }) => {
       ],
     },
     server: {
+      port: devPort,
       proxy,
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== "true",
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
