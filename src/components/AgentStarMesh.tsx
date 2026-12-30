@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { FolderSearchIcon, RefreshCwIcon, Route01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { demoModels } from '../lib/demoModels';
 import { PhkayMark, ProviderIcon } from './ProviderIcons';
 import { TrafficLine, useWorkflowCycle } from './WorkflowPlayback';
@@ -7,20 +5,20 @@ import { useLocale } from '../lib/locale';
 
 const routes = [
   {
-    id: 'planner', icon: Route01Icon,
-    model: demoModels.opus.name, provider: 'anthropic', company: 'Anthropic',
+    id: 'planner',
+    model: demoModels.opus.name, provider: 'claude', company: 'Anthropic',
   },
   {
-    id: 'router', icon: Wrench01Icon,
+    id: 'router',
     model: demoModels.gpt.name, provider: 'openai', company: 'OpenAI',
   },
   {
-    id: 'context', icon: FolderSearchIcon,
+    id: 'context',
     model: demoModels.gemini.name, provider: 'gemini', company: 'Google',
   },
   {
-    id: 'failover', icon: RefreshCwIcon,
-    model: demoModels.sonnet.name, provider: 'anthropic', company: 'Anthropic',
+    id: 'failover',
+    model: demoModels.sonnet.name, provider: 'claude', company: 'Anthropic',
   },
 ] as const;
 
@@ -33,10 +31,10 @@ export function AgentStarMesh() {
   return (
     <figure className="workflow model-map" ref={board} data-mesh-board aria-label={copy.modelMap.boardAria}>
       <div className="model-roles">
-        {routes.map(({ id, icon }, i) => (
+        {routes.map(({ id, provider }, i) => (
           <button key={id} type="button" className="workflow-node" data-mesh-card={id}
             aria-pressed={frame === i} onClick={() => setFrame(i)}>
-            <HugeiconsIcon icon={icon} size={18} strokeWidth={1.7} aria-hidden="true" />
+            <ProviderIcon provider={provider} className="size-[18px]" />
             <strong>{copy.modelMap.routes[id].name}</strong>
           </button>
         ))}

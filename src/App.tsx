@@ -9,27 +9,23 @@ import { ApiLanesSection } from './components/ApiLanesSection';
 import { HeroStar3D } from './components/HeroStar3D';
 import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { LandingAuthButton } from './components/LandingAuthButton';
+import { LocalizedText } from './components/LocalizedText';
 import { PreflightSimulator } from './components/PreflightSimulator';
-import {
-  FEATURED_PROVIDERS,
-  PhkayMark,
-  ProviderIcon,
-} from './components/ProviderIcons';
+import { FEATURED_PROVIDERS, ProviderIcon } from './components/ProviderIcons';
 import { RequestPathSection } from './components/RequestPathSection';
+import { ScrollMorphNavbar } from './components/ScrollMorphNavbar';
 import { SiteFooter } from './components/SiteFooter';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
 import { UsageAndFaqSection } from './components/UsageAndFaqSection';
 import { useLandingControls } from './hooks/useLandingControls';
 import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
-import { COPY } from './lib/i18n';
-import { localizedPath, useLocale } from './lib/locale';
+import { useLocale } from './lib/locale';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const landingStatus = useLandingControls();
-  const { copy, locale, switchLocale } = useLocale();
-  const otherLocale = locale === 'en' ? 'km' : 'en';
+  const { copy, locale } = useLocale();
   const requestStackRef = useRef<HTMLDivElement | null>(null);
   const requestPinRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLElement | null>(null);
@@ -100,39 +96,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header — exact original structure with properly sized shadcn Button */}
-      <div className="site-header-shell">
-        <div className="page-shell">
-          <header className="site-header">
-            <a className="brand" href="#" aria-label={copy.nav.homeAria}>
-              <PhkayMark className="brand-mark" />
-              <span>Phkay</span>
-            </a>
-
-            <nav className="site-nav" aria-label={copy.nav.mainNavAria}>
-              <a href="#about">{copy.nav.models}</a>
-              <a href="#apis">{copy.nav.api}</a>
-              <a
-                href={`${localizedPath(otherLocale, window.location.pathname)}${window.location.search}${window.location.hash}`}
-                hrefLang={otherLocale}
-                lang={otherLocale}
-                aria-label={copy.switchLanguageAria}
-                onClick={(event) => {
-                  event.preventDefault();
-                  switchLocale(otherLocale);
-                }}
-              >
-                {COPY[otherLocale].localeLabel}
-              </a>
-              <LandingAuthButton
-                status={landingStatus}
-                action="signin"
-                placement="header"
-              />
-            </nav>
-          </header>
-        </div>
-      </div>
+      {/* Scroll Morph Navbar — original header that folds into a floating glass pill */}
+      <ScrollMorphNavbar landingStatus={landingStatus} />
 
       <main>
         {/* Hero — exact original layout & typography with shadcn Buttons and interactive 3D star */}
@@ -142,12 +107,14 @@ export default function App() {
           <div className="hero-layout">
             <div className="hero-content">
               <h1 id="hero-title">
-                {copy.hero.headlineLine1}{' '}
-                <br />
-                {copy.hero.headlinePrefix}
-                <span>{copy.hero.headlineAccent}</span>
+                <LocalizedText>{({ hero }) => (
+                  <>
+                    {hero.headlineLine1}{' '}<br />
+                    {hero.headlinePrefix}<span className="hero-accent">{hero.headlineAccent}</span>
+                  </>
+                )}</LocalizedText>
               </h1>
-              <p className="hero-copy">{copy.hero.description}</p>
+              <p className="hero-copy"><LocalizedText>{c => c.hero.description}</LocalizedText></p>
 
               <div className="hero-actions">
                 {landingStatus === 'register' ? (
@@ -238,24 +205,24 @@ export default function App() {
               >
               <div className="agentic-row model-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.models.title}</h3>
-                  <p>{copy.agentic.rows.models.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.models.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.models.body}</LocalizedText></p>
                 </div>
                 <AgentStarMesh />
               </div>
 
               <div className="agentic-row guard-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.guards.title}</h3>
-                  <p>{copy.agentic.rows.guards.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.guards.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.guards.body}</LocalizedText></p>
                 </div>
                 <PreflightSimulator />
               </div>
 
               <div className="agentic-row audit-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.audit.title}</h3>
-                  <p>{copy.agentic.rows.audit.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.audit.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.audit.body}</LocalizedText></p>
                 </div>
                 <AgentTrace />
               </div>

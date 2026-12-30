@@ -10,6 +10,7 @@ import { CHECK_CARDS, REQUEST_PATH_VIEWS } from '../lib/requestGraph';
 import { PhkayMark, ProviderIcon } from './ProviderIcons';
 import { TrafficLine, useWorkflowCycle } from './WorkflowPlayback';
 import { useLocale } from '../lib/locale';
+import { LocalizedText } from './LocalizedText';
 
 const checkIcons = [
   KeyRoundIcon,
@@ -42,15 +43,14 @@ export function RequestPathSection() {
   const stage = frame % stages;
   const route = Math.floor(frame / stages);
   const run = runs[route];
-  const runCopy = copy.requestPath.runs[run.id] ?? { name: run.id, status: '' };
 
   return (
     <div className="about-shell">
       <div className="page-shell">
         <section className="about agentic-row rp-section" id="request-path" aria-labelledby="request-path-title">
           <div className="agentic-copy">
-            <h2 id="request-path-title">{copy.requestPath.title}</h2>
-            <p>{copy.requestPath.description}</p>
+            <h2 id="request-path-title"><LocalizedText>{c => c.requestPath.title}</LocalizedText></h2>
+            <p><LocalizedText>{c => c.requestPath.description}</LocalizedText></p>
           </div>
           <figure className="workflow rp-board" ref={board} data-testid="request-path-board" aria-label={copy.requestPath.boardAria}>
             <div className="rp-network">
@@ -100,8 +100,10 @@ export function RequestPathSection() {
               </div>
             </div>
             <figcaption className="rp-caption">
-              <strong>{runCopy.name}</strong>
-              <span>{stage === dispatch ? `${run.model} · ${runCopy.status}` : checks[stage].detail}</span>
+              <strong><LocalizedText>{c => c.requestPath.runs[run.id]?.name ?? run.id}</LocalizedText></strong>
+              <LocalizedText>{({ requestPath }) => stage === dispatch
+                ? `${run.model} · ${requestPath.runs[run.id]?.status ?? ''}`
+                : requestPath.checks[stage].detail}</LocalizedText>
             </figcaption>
           </figure>
         </section>

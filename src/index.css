@@ -51,10 +51,11 @@
 }
 
 /* Khmer OS Muol Light v5.0, converted from KhmerOS_muollight.ttf (LGPL).
-   Khmer display face for headings on the Khmer site only. */
+   Scale the taller glyphs to fit the same line boxes as Space Grotesk. */
 @font-face {
   font-family: "Khmer OS Muol Light";
   src: url("/fonts/khmer-os-muol-light.woff2") format("woff2");
+  size-adjust: 72%;
   font-weight: 400;
   font-display: block;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
@@ -64,7 +65,7 @@
   --font-sans: "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-mono: "IBM Plex Mono", "Khmer OS Siem Reap", ui-monospace, "SFMono-Regular", monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -147,181 +148,36 @@
   --target-sm: var(--target);
   --control: var(--target);
   --font-display: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Space Grotesk", "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
-}
-
-/* Khmer headings use Khmer OS Muol Light; Latin runs inside them keep Space Grotesk / Inter. */
-:root[lang="km"] {
   --font-title: "Space Grotesk", "Inter", "Khmer OS Muol Light", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
-  --km-hero-size: clamp(24px, 6vw, 28px);
-  --km-heading-size: clamp(20px, 5.5vw, 24px);
-  --km-closing-size: clamp(22px, 6vw, 26px);
-  --km-body-size: clamp(14px, 3.8vw, 15px);
+  --font-body: "Inter", "Khmer OS Siem Reap", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Khmer OS Siem Reap", ui-monospace, "SFMono-Regular", monospace;
 }
 
-@media (width > 680px) {
-  :root[lang="km"] {
-    --km-hero-size: clamp(36px, 2.8vw, 42px);
-    --km-heading-size: clamp(28px, 2.5vw, 34px);
-    --km-closing-size: clamp(32px, 3vw, 40px);
-    --km-body-size: clamp(15px, 1.3vw, 17px);
-  }
+/* Measure translated copy in place without fixing heights or clipping lines. */
+.localized-text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* Tight Latin tracking and line-height break Khmer clusters, and Muol Light only
-   has a 400 weight — keep its natural spacing and skip synthetic bold. */
-:root[lang="km"] :is(
-  .hero-content h1,
-  .section-heading h2,
-  .agentic-copy :is(h2, h3),
-  .agentic-title,
-  .usage-heading-copy h2,
-  .usage-story-card h3,
-  .closing-cta h2,
-  .footer-nav h3
-) {
+.localized-text > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  align-self: center;
+}
+
+.localized-text > [aria-hidden] {
+  visibility: hidden;
+  user-select: none;
+}
+
+/* Keep Khmer clusters intact and use the display face's native weight. */
+.localized-text > :lang(km) {
+  letter-spacing: normal;
+}
+
+:is(h1, h2, h3) .localized-text > :lang(km) {
   font-synthesis-weight: none;
-  letter-spacing: normal;
-}
-
-:root[lang="km"] .hero-layout {
-  column-gap: 32px;
-}
-
-:root[lang="km"] .hero-content h1 {
-  font-size: var(--km-hero-size);
-  line-height: 1.45;
-}
-
-:root[lang="km"] .hero-content h1 span {
-  display: inline-block;
-}
-
-:root[lang="km"] :is(.section-heading h2, .agentic-copy :is(h2, h3), .usage-heading-copy h2, .closing-cta h2) {
-  font-size: var(--km-heading-size);
-  line-height: 1.5;
-  text-box: normal;
-}
-
-:root[lang="km"] .closing-cta h2 {
-  font-size: var(--km-closing-size);
-}
-
-:root[lang="km"] :is(.hero-copy, .agentic-copy p, .usage-story-desc p, .section-note, .footer-cta-copy) {
-  font-size: var(--km-body-size);
-  line-height: 1.65;
-  letter-spacing: normal;
-  text-box: normal;
-}
-
-:root[lang="km"] .agentic-copy p {
-  max-width: 430px;
-}
-
-:root[lang="km"] .agentic-title {
-  font-size: var(--km-hero-size);
-  line-height: 1.5;
-}
-
-/* Size each story title to the widest Khmer line (9cqi) and let it grow with
-   the panel height (17cqh) so the card fills its top/bottom space. */
-:root[lang="km"] .usage-story .usage-story-card h3 {
-  font-size: min(9cqi, 17cqh);
-  line-height: 1.45;
-}
-
-:root[lang="km"] .usage-highlight::before {
-  white-space: normal;
-}
-
-/* Let the long Khmer usage heading stay on one line on desktop: lift the 720px
-   cap, trim the header inset and lower the smallest desktop size a little. */
-@media (width > 680px) {
-  :root[lang="km"] .usage-story-head {
-    padding-inline: 12px;
-  }
-
-  :root[lang="km"] .usage-heading-copy,
-  :root[lang="km"] .usage-heading-copy h2 {
-    max-width: none;
-  }
-
-  :root[lang="km"] .usage-heading-copy h2 {
-    font-size: clamp(24px, 2.5vw, 34px);
-  }
-}
-
-:root[lang="km"] .footer-nav h3 {
-  font-family: var(--font-title);
-  font-size: 14px;
-}
-
-:root[lang="km"] .site-nav,
-:root[lang="km"] :is(.site-nav, .hero-actions, .footer-nav) [data-slot="button"] {
-  font-size: 13px;
-}
-
-:root[lang="km"] :is(.workflow-node strong, .audit-heading h4, .guard-result strong) {
-  letter-spacing: normal;
-  line-height: 1.5;
-}
-
-@media (width <= 400px) {
-  :root[lang="km"] .hero-layout {
-    padding-inline: 12px;
-  }
-
-  :root[lang="km"] :is(.site-header, .site-nav) {
-    gap: 8px;
-  }
-
-  :root[lang="km"] .site-nav [data-slot="button"] {
-    padding-inline: 8px;
-  }
-
-  :root[lang="km"] .site-nav button:disabled {
-    min-width: 0;
-    height: auto;
-    min-height: 32px;
-    flex-shrink: 1;
-    white-space: normal;
-    text-wrap: balance;
-    font-size: 12px;
-    line-height: 1.6;
-  }
-
-  :root[lang="km"] .site-nav > a {
-    flex-shrink: 0;
-  }
-
-  :root[lang="km"] .hero-actions [data-slot="button"] {
-    padding-inline: 12px;
-  }
-}
-
-@media (width <= 480px) {
-  :root[lang="km"] .code-window-bar {
-    padding-inline: 10px;
-    gap: 6px;
-  }
-
-  :root[lang="km"] .code-window-title {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-  }
-
-  :root[lang="km"] .footer-bottom {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    row-gap: 8px;
-  }
-
-  :root[lang="km"] .footer-bottom > [aria-hidden] {
-    display: none;
-  }
 }
 
 :root[data-theme="light"] {
@@ -438,26 +294,6 @@
   z-index: 1;
 }
 
-.site-header-shell {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border-bottom: 1px solid var(--border);
-  background: rgb(25 25 25 / 18%);
-  -webkit-backdrop-filter: blur(28px) saturate(1.4);
-  backdrop-filter: blur(28px) saturate(1.4);
-}
-
-.site-header {
-  display: flex;
-  min-height: 88px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding-inline: 24px;
-  border-inline: 1px solid var(--border);
-}
-
 .brand {
   display: inline-flex;
   align-items: center;
@@ -466,29 +302,6 @@
   font-size: 19px;
   font-weight: 650;
   letter-spacing: -0.04em;
-}
-
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  flex: none;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 3vw, 36px);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.site-nav > a {
-  color: var(--muted-text);
-  transition: color 140ms ease;
-}
-
-.site-nav > a:hover {
-  color: var(--foreground);
 }
 
 /* Hero */
@@ -526,6 +339,7 @@
 }
 
 .hero-content {
+  container-type: inline-size;
   grid-column: 1;
   width: 100%;
   max-width: 580px;
@@ -536,13 +350,13 @@
   max-width: 720px;
   margin: 0;
   font-family: var(--font-title);
-  font-size: clamp(32px, 3.85vw, 54px);
+  font-size: clamp(min(32px, 11.6cqi), 3.85vw, 54px);
   font-weight: 560;
   letter-spacing: -0.055em;
   line-height: 1.08;
 }
 
-.hero-content h1 span {
+.hero-accent {
   color: var(--ember);
 }
 
@@ -559,6 +373,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
+}
+
+/* Reserve the same space for each action, including the pending state. */
+.early-access-row [data-slot="button"] {
+  min-width: 10rem;
+}
+
+.hero-actions > [data-slot="button"],
+.footer-nav .footer-cta-button {
+  min-width: 8.75rem;
 }
 
 .runner-visual {
@@ -757,6 +581,7 @@
 }
 
 .agentic-copy :is(h2, h3) {
+  width: 100%;
   max-width: 490px;
   margin: 0;
   text-wrap: balance;
@@ -764,10 +589,11 @@
   font-size: clamp(26px, 3.6cqi, 38px);
   font-weight: 520;
   letter-spacing: -.055em;
-  line-height: 1.12;
+  line-height: 1.16;
 }
 
 .agentic-copy p {
+  width: 100%;
   max-width: 430px;
   margin: 0;
   color: var(--muted-text);
@@ -798,8 +624,6 @@
 
   .agentic-copy :is(h2, h3) {
     font-size: clamp(42px, 16cqi, 56px);
-    line-height: 1.06;
-    text-box: trim-start cap alphabetic;
   }
 
   .model-row h3 {
@@ -814,7 +638,6 @@
     max-width: 17.5em;
     font-size: 20px;
     line-height: 1.5;
-    text-box: trim-end cap alphabetic;
   }
 
   .rp-section .agentic-copy p,
@@ -841,8 +664,7 @@
 
 .workflow strong {
   display: block;
-  font: 550 14px/1.3 var(--font-display);
-  letter-spacing: -.025em;
+  font: 550 14px/1.5 var(--font-display);
 }
 
 .workflow small {
@@ -913,7 +735,7 @@
   gap: 8px;
   text-align: left;
   padding-inline: 10px;
-  min-height: 53px;
+  min-height: 60px;
 }
 
 .rp-rail button > svg {
@@ -930,7 +752,7 @@
 }
 
 .rp-runs button {
-  min-height: 61px;
+  min-height: 68px;
 }
 
 .rp-rail .rp-short {
@@ -969,7 +791,7 @@
 .rp-caption {
   margin-top: 13px;
   padding-top: 13px;
-  min-height: 50px;
+  min-height: 58px;
   display: flex;
   align-items: flex-end;
   gap: 14px;
@@ -978,7 +800,7 @@
 }
 
 .rp-caption strong {
-  min-width: 100px;
+  flex: 0 0 36%;
   color: var(--foreground);
 }
 
@@ -1011,7 +833,7 @@
 
   .rp-caption {
     display: block;
-    min-height: 81px;
+    min-height: 88px;
   }
 
   .rp-caption strong {
@@ -1203,7 +1025,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  min-height: 104px;
+  min-height: 126px;
 }
 
 .guard-result[data-pass="true"] > svg {
@@ -1251,7 +1073,7 @@
   }
 
   .guard-result {
-    min-height: 158px;
+    min-height: 166px;
   }
 }
 
@@ -1308,8 +1130,7 @@
 }
 
 .audit-heading h4 {
-  font: 550 14px/1.3 var(--font-display);
-  letter-spacing: -.035em;
+  font: 550 14px/1.5 var(--font-display);
   color: var(--foreground);
 }
 
@@ -1323,7 +1144,7 @@
   display: grid;
   align-items: center;
   flex: 1;
-  min-height: 90px;
+  min-height: 102px;
   padding-block: 8px;
   font-size: 12px;
   color: #dddbd8;
@@ -1529,7 +1350,7 @@
   font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 520;
   letter-spacing: -0.055em;
-  line-height: 1.05;
+  line-height: 1.16;
 }
 
 .api-section .section-heading p {
@@ -1756,7 +1577,7 @@
 
 /* Let narrower phones balance the English title across three lines. */
 @media (width < 386px) {
-  .agentic-title:lang(en) br {
+  .agentic-title :lang(en) > br {
     display: none;
   }
 }
@@ -1953,6 +1774,10 @@
   font-size: 11px;
 }
 
+.code-window-bar [data-slot="button"] {
+  min-width: 5rem;
+}
+
 .window-controls {
   display: inline-flex;
   align-items: center;
@@ -1970,13 +1795,32 @@
 .window-controls span:nth-child(3) { background: #28c840; }
 
 .code-window-title {
-  overflow: hidden;
   min-width: 0;
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.5;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 480px) {
+  .code-window-bar {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+
+  .window-controls {
+    gap: 4px;
+  }
+
+  .window-controls span {
+    width: 8px;
+    height: 8px;
+  }
+
+  .code-window-language {
+    display: none;
+  }
 }
 
 .code-window-language {
@@ -2059,19 +1903,19 @@
 
 .usage-heading-copy {
   min-width: 0;
-  max-width: 720px;
+  width: 100%;
 }
 
 /* Compact story header so the huge titles still fit on shorter screens. */
 .usage-heading-copy h2 {
-  max-width: 720px;
+  text-wrap: balance;
   margin: 0;
   color: var(--foreground);
   font-family: var(--font-title);
   font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 520;
   letter-spacing: -0.055em;
-  line-height: 1.05;
+  line-height: 1.16;
 }
 
 .usage-heading-copy p {
@@ -2118,21 +1962,22 @@
 }
 
 .usage-story-card h3 {
-  max-width: 100%;
+  width: 100%;
   margin: 0;
   color: var(--foreground);
   font-family: var(--font-title);
   /* Fit the longest localized line to the card's padded content width. */
-  font-size: min(10vw, 11.6cqi, 26cqh, 128px);
+  font-size: min(10vw, 10cqi, 21cqh, 128px);
   font-weight: 600;
   letter-spacing: -0.065em;
-  line-height: 0.94;
+  line-height: 1.1;
   white-space: pre-line;
 }
 
 /* Selection highlight sweeping across the word from left to right, then
    unselecting from left to right, matching the native text selection look. */
 .usage-highlight {
+  max-width: 100%;
   position: relative;
   display: inline-block;
 }
@@ -2144,7 +1989,7 @@
   color: #fff;
   content: attr(data-text);
   pointer-events: none;
-  white-space: nowrap;
+  white-space: inherit;
   clip-path: inset(0 100% 0 0);
   animation: usage-select var(--usage-sweep-duration, 4.2s) ease-in-out infinite;
   animation-delay: var(--usage-sweep-delay, 0s);
@@ -2176,10 +2021,16 @@
 .usage-story-desc p {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(17px, min(2.05vw, 7cqh), 28px);
+  font-size: clamp(16px, min(2vw, 6cqh), 28px);
   letter-spacing: -0.01em;
-  line-height: 1.38;
+  line-height: 1.5;
   text-wrap: balance;
+}
+
+.usage-faq [data-slot="accordion-trigger"] {
+  align-items: center;
+  gap: 12px;
+  line-height: 1.6;
 }
 
 .usage-faq {
@@ -2220,7 +2071,7 @@
 }
 
 .usage-story.is-static .usage-story-card h3 {
-  font-size: min(clamp(32px, 5vw, 64px), 11.6cqi);
+  font-size: min(clamp(32px, 5vw, 64px), 10cqi);
   font-weight: 600;
 }
 
@@ -2381,7 +2232,7 @@
 .footer-nav {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 380px) max-content max-content;
+  grid-template-columns: minmax(0, 510px) max-content max-content;
   justify-content: space-between;
   gap: 24px;
   padding: clamp(28px, 3vw, 44px) 32px 34px;
@@ -2469,12 +2320,18 @@
 
 /* Early-access email form, shown while the console is "coming soon". */
 .early-access {
+  container-type: inline-size;
   width: 100%;
-  max-width: 480px;
+  max-width: 510px;
 }
 
 .early-access-footer {
   margin-top: 22px;
+}
+
+.footer-nav .early-access-note,
+.footer-nav .early-access-error {
+  margin-top: 10px;
 }
 
 .early-access-row {
@@ -2565,9 +2422,14 @@
   min-height: 0;
 }
 
-@media (width <= 480px) {
+/* A narrow footer column can need stacked controls even on a tablet. */
+@container (width < 360px) {
   .early-access-row {
     flex-direction: column;
+  }
+
+  .hero-actions > [data-slot="button"] {
+    width: 100%;
   }
 }
 
@@ -2638,10 +2500,6 @@
     height: clamp(250px, 74vw, 320px);
   }
 
-  .site-header {
-    padding-inline: 12px;
-  }
-
   .footer-brand {
     font-size: 25vw;
   }
@@ -2675,33 +2533,25 @@
   }
 
   .footer-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 8px;
     padding: 18px;
     column-gap: 4px;
     font-size: clamp(11px, 3.4vw, 13px);
+  }
+
+  .footer-bottom > [aria-hidden] {
+    display: none;
   }
 
   .about {
     padding: 40px 18px 48px;
   }
 
-  .site-header {
-    min-height: 76px;
-    gap: 16px;
-  }
-
   .brand {
     gap: 8px;
     font-size: 17px;
-  }
-
-  .brand-mark {
-    width: 26px;
-    height: 26px;
-  }
-
-  .site-nav {
-    gap: clamp(10px, 3vw, 18px);
-    font-size: 13px;
   }
 
   .provider-list {
@@ -2736,7 +2586,7 @@
   }
 
   .usage-story-card h3 {
-    line-height: 0.96;
+    line-height: 1.12;
   }
 
   .usage-story-desc {
@@ -2745,12 +2595,19 @@
 
   .usage-story-desc p {
     font-size: clamp(13px, 3.3vw, 16px);
-    line-height: 1.4;
   }
 
 }
 
 
+
+@media (width < 400px) {
+  .footer-legal {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    text-align: center;
+  }
+}
 
 @media (width < 320px) {
   .footer-nav {
@@ -2847,14 +2704,6 @@
 }
 
 @media (width <= 680px) {
-  .request-pin {
-    top: 76px;
-  }
-
-
-
-
-
   .api-panel-track {
     min-height: calc(100svh + 22vh);
   }

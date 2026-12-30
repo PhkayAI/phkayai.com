@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
 import { useLocale } from '@/src/lib/locale';
+import { LocalizedText } from './LocalizedText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,29 +117,28 @@ export function UsageAndFaqSection() {
           >
             <div className="usage-story-head">
               <div className="usage-heading-copy">
-                <h2 id="usage-title">{copy.usage.title}</h2>
-                <p>{copy.usage.description}</p>
+                <h2 id="usage-title"><LocalizedText>{c => c.usage.title}</LocalizedText></h2>
+                <p><LocalizedText>{c => c.usage.description}</LocalizedText></p>
               </div>
             </div>
 
             <div className="usage-story-stage" data-usage-stage>
               <div className="usage-story-track" data-usage-track>
-                {usageCards.map((card, idx) => (
+                {usageCards.map((_, idx) => (
                   <article
-                    key={card.title}
+                    key={idx}
                     data-usage-card
                     className="usage-story-card"
-                    aria-hidden={idx !== activeIndex}
+                    aria-hidden={!prefersReducedMotion && idx !== activeIndex}
                   >
                     <h3>
-                      {renderUsageTitle(
-                        card.title,
-                        card.highlight,
-                        highlightTimings[idx] ?? { duration: 4.2, delay: 0 }
-                      )}
+                      <LocalizedText>{({ usage }) => {
+                        const card = usage.cards[idx];
+                        return renderUsageTitle(card.title, card.highlight, highlightTimings[idx]);
+                      }}</LocalizedText>
                     </h3>
                     <div className="usage-story-desc">
-                      <p>{card.body}</p>
+                      <p><LocalizedText>{c => c.usage.cards[idx].body}</LocalizedText></p>
                     </div>
                   </article>
                 ))}
@@ -152,17 +152,17 @@ export function UsageAndFaqSection() {
             aria-label={copy.usage.faqAria}
             className="usage-faq mt-6 grid gap-2.5"
           >
-            {faqItems.map((faq) => (
+            {faqItems.map((faq, idx) => (
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
                 className="rounded-[9px] border border-border px-[17px] py-1 last:border-b"
               >
                 <AccordionTrigger className="py-3 text-[14px] font-semibold text-foreground hover:no-underline">
-                  {faq.question}
+                  <LocalizedText>{c => c.usage.faqs[idx].question}</LocalizedText>
                 </AccordionTrigger>
                 <AccordionContent className="pb-3.5 text-[13px] leading-relaxed text-muted-foreground">
-                  {faq.answer}
+                  <LocalizedText>{c => c.usage.faqs[idx].answer}</LocalizedText>
                 </AccordionContent>
               </AccordionItem>
             ))}

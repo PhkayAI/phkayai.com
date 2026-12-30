@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
 import { CopyStatus, useCopy } from './CopyButton';
 import { useLocale } from '../lib/locale';
+import { LocalizedText } from './LocalizedText';
 import {
   API_LANES,
   tokenizeCurl,
@@ -212,8 +213,8 @@ export function ApiLanesSection() {
           aria-labelledby="apis-title"
         >
           <div className="section-heading">
-              <h2 id="apis-title">{copy.apiLanes.title}</h2>
-              <p>{copy.apiLanes.description}</p>
+              <h2 id="apis-title"><LocalizedText>{c => c.apiLanes.title}</LocalizedText></h2>
+              <p><LocalizedText>{c => c.apiLanes.description}</LocalizedText></p>
             </div>
 
             <Tabs
@@ -241,13 +242,13 @@ export function ApiLanesSection() {
                     className="flex !h-auto !w-full flex-col !items-start !justify-start gap-1.5 rounded-[9px] border border-border bg-card px-[17px] py-[15px] text-left whitespace-normal transition-colors hover:border-input hover:bg-hover data-active:border-faint data-active:bg-secondary data-active:text-foreground dark:data-active:border-faint dark:data-active:bg-secondary"
                   >
                     <span className="font-heading text-[15px] font-semibold text-foreground">
-                      {copy.apiLanes.lanes[lane.id].title}
+                      <LocalizedText>{c => c.apiLanes.lanes[lane.id].title}</LocalizedText>
                     </span>
                     <code className="font-mono text-[11px] text-ember">
                       {lane.endpoint}
                     </code>
                     <span className="text-[13px] font-normal text-muted-foreground">
-                      {copy.apiLanes.lanes[lane.id].subtitle}
+                      <LocalizedText>{c => c.apiLanes.lanes[lane.id].subtitle}</LocalizedText>
                     </span>
                   </TabsTrigger>
                 ))}
@@ -260,7 +261,9 @@ export function ApiLanesSection() {
                     <span />
                     <span />
                   </span>
-                  <span className="code-window-title">{copy.apiLanes.lanes[activeLane.id].title}</span>
+                  <span className="code-window-title">
+                    <LocalizedText>{c => c.apiLanes.lanes[activeLane.id].title}</LocalizedText>
+                  </span>
                   <div className="flex items-center justify-end gap-2">
                     <span className="code-window-language" aria-hidden="true">
                       bash
@@ -323,7 +326,7 @@ export function ApiLanesSection() {
               </figure>
             </Tabs>
 
-          <p className="section-note">{copy.apiLanes.note}</p>
+          <p className="section-note"><LocalizedText>{c => c.apiLanes.note}</LocalizedText></p>
         </section>
       </div>
     </div>

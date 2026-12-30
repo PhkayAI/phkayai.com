@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { useLocale } from '@/src/lib/locale';
+import { LocalizedText } from './LocalizedText';
 import { usePrefersReducedMotion } from '@/src/lib/use-prefers-reduced-motion';
 import { CodeRevealBackground } from './CodeRevealBackground';
 import { ParticleLogo } from './ParticleLogo';
@@ -60,8 +60,6 @@ function GatewayArt() {
 }
 
 export function AgenticTitle() {
-  const { copy } = useLocale();
-  const { titleLine1, titlePrefix, titleAccent } = copy.agentic;
   const heading = useRef<HTMLHeadingElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -98,9 +96,12 @@ export function AgenticTitle() {
   return (
     <>
       <h2 id="about-title" ref={heading} className="agentic-title">
-        {titleLine1}{' '}
-        <br />
-        {titlePrefix}<span className="agentic-title-accent">{titleAccent}</span>
+        <LocalizedText>{({ agentic }) => (
+          <>
+            {agentic.titleLine1}{' '}<br />
+            {agentic.titlePrefix}<span className="agentic-title-accent">{agentic.titleAccent}</span>
+          </>
+        )}</LocalizedText>
       </h2>
       <GatewayArt />
     </>

@@ -36,7 +36,7 @@ function headBlock(route: PageRoute): string {
     `<link rel="canonical" href="${m.canonical}" />`,
     ...m.alternates.map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`),
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${SITE_META.brand}" />`,
+    `<meta property="og:site_name" content="${esc(COPY[route.locale].brand)}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
     `<meta property="og:url" content="${m.canonical}" />`,
@@ -79,7 +79,7 @@ function bodyBlock(route: PageRoute): string {
   const copy = COPY[route.locale];
   const home = pathFor(route.locale, 'home');
   const other = route.locale === 'en' ? 'km' : 'en';
-  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(SITE_META.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
+  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(copy.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
 
   const sectionLinks = [
     `<a href="${home}#request-path">${esc(copy.footer.requestPath)}</a>`,
@@ -92,7 +92,7 @@ function bodyBlock(route: PageRoute): string {
     `<a href="/privacy/">${esc(copy.footer.privacy)}</a>`,
     `<a href="/acceptable-use/">${esc(copy.footer.acceptableUse)}</a>`,
   ].join(' ');
-  const footer = `<footer><p>${sectionLinks}</p><p>${legalLinks}</p><p>© ${new Date().getFullYear()} ${SITE_META.brand} · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a> · <a href="${SITE_META.githubUrl}">GitHub</a></p></footer>`;
+  const footer = `<footer><p>${sectionLinks}</p><p>${legalLinks}</p><p>© ${new Date().getFullYear()} ${esc(copy.brand)} · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a> · <a href="${SITE_META.githubUrl}">GitHub</a></p></footer>`;
 
   const hero = copy.hero;
   const main = `<main>
