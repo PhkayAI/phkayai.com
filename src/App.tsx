@@ -10,12 +10,14 @@ import { HeroStar3D } from './components/HeroStar3D';
 import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { LandingAuthButton } from './components/LandingAuthButton';
 import { LocalizedText } from './components/LocalizedText';
+import { NotificationBar } from './components/NotificationBar';
 import { PreflightSimulator } from './components/PreflightSimulator';
 import { FEATURED_PROVIDERS, ProviderIcon } from './components/ProviderIcons';
 import { RequestPathSection } from './components/RequestPathSection';
 import { ScrollMorphNavbar } from './components/ScrollMorphNavbar';
 import { SiteFooter } from './components/SiteFooter';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
+import { TopModelsSection } from './components/TopModelsSection';
 import { UsageAndFaqSection } from './components/UsageAndFaqSection';
 import { useLandingControls } from './hooks/useLandingControls';
 import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
@@ -28,40 +30,56 @@ export default function App() {
   const { copy, locale } = useLocale();
   const requestStackRef = useRef<HTMLDivElement | null>(null);
   const requestPinRef = useRef<HTMLDivElement | null>(null);
+  const underlayPagesRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLElement | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // GSAP stacking:
-  // 1. Request Path pins while the title page slides over it and hides.
+  // 1. Request Path and Top Models share the pinned base layer. Scrolling moves
+  //    Top Models up beneath the header, then the title page floats over it
+  //    and hides the pinned base.
   // 2. The details page sits behind the title page and pins at the back while
   //    the title page scrolls away, then continues in normal flow.
   useEffect(() => {
     const stack = requestStackRef.current;
     const pin = requestPinRef.current;
+    const pages = underlayPagesRef.current;
     const title = titleRef.current;
     const details = detailsRef.current;
-    if (!stack || !pin || !title || !details || prefersReducedMotion) return;
+    if (!stack || !pin || !pages || !title || !details || prefersReducedMotion) return;
 
     const headerOffset = () => (window.matchMedia('(max-width: 680px)').matches ? 76 : 88);
+    const requestPageHeight = () =>
+      pages.querySelector<HTMLElement>('[data-underlay-page="request-path"]')?.offsetHeight ?? 0;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
+      const syncPages = (self: ScrollTrigger) => {
+        const shift = requestPageHeight();
+        const travel = Math.min(Math.max(0, self.progress * (self.end - self.start)), shift);
+        pages.style.transform = `translate3d(0, ${-travel}px, 0)`;
+      };
+
+      const baseTrigger = ScrollTrigger.create({
         trigger: pin,
         start: () => `top ${headerOffset()}px`,
         endTrigger: title,
-        end: () => 'top 0px',
+        end: 'top top',
         pin: true,
         pinSpacing: false,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        onRefresh: syncPages,
+        onUpdate: syncPages,
         onLeave: () => {
           pin.style.visibility = 'hidden';
         },
-        onEnterBack: () => {
+        onEnterBack: (self) => {
           pin.style.visibility = '';
+          syncPages(self);
         },
       });
+      syncPages(baseTrigger);
 
       ScrollTrigger.create({
         trigger: details,
@@ -77,8 +95,9 @@ export default function App() {
     }, stack);
 
     return () => {
-      pin.style.visibility = '';
       ctx.revert();
+      pin.style.visibility = '';
+      pages.style.transform = '';
     };
   }, [prefersReducedMotion]);
 
@@ -96,8 +115,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Scroll Morph Navbar — original header that folds into a floating glass pill */}
-      <ScrollMorphNavbar landingStatus={landingStatus} />
+      <NotificationBar />
+
+      <div className="site-header">
+        {/* Scroll Morph Navbar — original header that folds into a floating glass pill */}
+        <ScrollMorphNavbar />
+      </div>
 
       <main>
         {/* Hero — exact original layout & typography with shadcn Buttons and interactive 3D star */}
@@ -170,11 +193,22 @@ export default function App() {
           </div>
         </section>
 
-        {/* Request Path pins while the title page slides over it */}
-        <div className="request-agentic-stack" ref={requestStackRef}>
+        {/* Request Path and Top Models share the base layer beneath the title page */}
+        <div
+          className={`request-agentic-stack${prefersReducedMotion ? ' is-static' : ''}`}
+          ref={requestStackRef}
+        >
           <div className="request-pin" ref={requestPinRef}>
-            {/* Request Path Section */}
-            <RequestPathSection />
+            <div className="request-underlay-stage">
+              <div className="request-underlay-pages" ref={underlayPagesRef}>
+                <div className="request-underlay-page" data-underlay-page="request-path">
+                  <RequestPathSection />
+                </div>
+                <div className="request-underlay-page" data-underlay-page="top-models">
+                  <TopModelsSection />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Title-only full-bleed floating page */}

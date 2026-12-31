@@ -259,6 +259,101 @@
   }
 }
 
+/* Sticky site header: promo announcement + morphing navbar travel together. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+}
+
+/* Promo notification bar — compact full-width ember announcement. */
+.promo-bar {
+  position: relative;
+  z-index: 40;
+  width: 100%;
+  color: var(--night);
+  background: var(--ember);
+  border-bottom: 1px solid rgb(33 24 44 / 22%);
+  box-shadow: 0 8px 24px -16px rgb(0 0 0 / 70%);
+  animation: promo-bar-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.promo-bar-inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  width: min(100% - 36px, 1200px);
+  min-height: 24px;
+  margin-inline: auto;
+  padding: 3px 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.promo-bar-message {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.promo-bar-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.promo-bar-signup {
+  color: var(--night);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: opacity 160ms ease;
+}
+
+.promo-bar-signup:hover {
+  opacity: 0.72;
+}
+
+.promo-bar-signup:focus-visible {
+  outline: 2px solid var(--night);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@keyframes promo-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (width <= 680px) {
+  .promo-bar-inner {
+    min-height: 24px;
+    padding: 3px 0;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-bar {
+    animation: none;
+  }
+}
+
 /* ==========================================================================
    Original PhkayAI Landing Page Styles (exact layout, typography & motion)
    ========================================================================== */
@@ -769,13 +864,9 @@
   place-items: center;
 }
 
-.rp-hub .workflow-lines {
-  stroke-width: 1.25;
-}
-
-.rp-hub [data-active="true"] path {
-  stroke: var(--ember);
-  stroke-width: 1.75;
+.rp-flow-lines path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
 }
 
 .rp-mark,
@@ -838,6 +929,345 @@
 
   .rp-caption strong {
     margin-bottom: 4px;
+  }
+}
+
+/* Top models — static ranked bar chart in the base layer beneath the title page. */
+.top-models-section {
+  container-type: inline-size;
+  padding-block: 44px 48px;
+}
+
+.tm-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 28px;
+}
+
+.tm-heading {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.top-models-section h2 {
+  max-width: 560px;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(26px, 3.6cqi, 38px);
+  font-weight: 520;
+  letter-spacing: -0.055em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.tm-subtitle {
+  grid-column: 1 / -1;
+  max-width: 430px;
+  margin: 12px 0 0;
+  color: var(--muted-text);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (width > 900px) {
+  .top-models-section h2 {
+    max-width: 600px;
+    font-size: 56px;
+  }
+
+  .tm-subtitle {
+    max-width: 21em;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+}
+
+/* Vertical metric wheel: active option stays centered while the others cycle. */
+.tm-filter {
+  --tm-filter-row: 36px;
+  position: relative;
+  grid-column: 2;
+  align-self: start;
+  width: 132px;
+  height: calc(var(--tm-filter-row) * 3);
+  margin-top: 2px;
+  user-select: none;
+}
+
+.tm-filter-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.tm-filter-option {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--tm-filter-row);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a8a39c;
+  font: 500 13px/1 var(--font-display);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(calc((var(--tm-d) + 1) * var(--tm-filter-row)));
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease,
+    color 220ms ease,
+    font-size 220ms ease;
+}
+
+.tm-filter-option:hover {
+  color: #d7d2ca;
+}
+
+.tm-filter-option.is-active {
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 580;
+  letter-spacing: -0.03em;
+  cursor: default;
+}
+
+.tm-filter-option:focus-visible {
+  outline: 1px solid var(--ember);
+  outline-offset: -3px;
+}
+
+.tm-figure {
+  min-width: 0;
+  margin: 26px 0 0;
+}
+
+.tm-chart-scroll {
+  overflow-x: auto;
+  padding: 20px 0 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #45454a transparent;
+  overscroll-behavior-x: contain;
+}
+
+.tm-chart-scroll::-webkit-scrollbar {
+  display: block;
+  height: 4px;
+}
+
+.tm-chart-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tm-chart-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #45454a;
+}
+
+.tm-chart {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 8px;
+  width: 100%;
+  min-width: 940px;
+  margin-inline: 0;
+}
+
+.tm-yaxis {
+  position: relative;
+  height: 244px;
+}
+
+.tm-yaxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: #77736f;
+  font: 10px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tm-plot {
+  position: relative;
+  min-width: 0;
+}
+
+.tm-gridlines {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 244px;
+  pointer-events: none;
+}
+
+.tm-gridlines span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(to right, rgb(245 241 234 / 9%) 0 3px, transparent 3px 9px);
+}
+
+.tm-gridlines span:first-child {
+  background: rgb(245 241 234 / 15%);
+}
+
+.tm-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tm-bar-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 244px;
+}
+
+.tm-bar-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  transition: height 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tm-bar-fill {
+  width: min(64%, 30px);
+  height: 100%;
+  border-radius: 5px 5px 2px 2px;
+  transform: scaleY(0);
+  transform-origin: center bottom;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--tm-intro-delay, 0ms);
+}
+
+.top-models-section.has-entered .tm-bar-fill {
+  transform: scaleY(1);
+}
+
+.tm-value {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  color: #d8d3cc;
+  font: 500 10px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 260ms ease calc(var(--tm-intro-delay, 0ms) + 420ms),
+    transform 260ms ease calc(var(--tm-intro-delay, 0ms) + 420ms);
+}
+
+.top-models-section.has-entered .tm-value {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.tm-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 11px 0 0;
+  text-align: center;
+}
+
+.tm-label-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+}
+
+.tm-logo {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.tm-name {
+  display: grid;
+  justify-items: center;
+  color: #c8c3bc;
+  font: 550 10px/1.35 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.tm-name span {
+  display: block;
+}
+
+.tm-swipe-hint {
+  display: none;
+  margin: 10px 0 0;
+  color: #98938d;
+  font: 10.5px/1.5 var(--font-mono);
+}
+
+@media (width <= 1257px) {
+  .tm-swipe-hint {
+    display: block;
+  }
+}
+
+@media (width <= 680px) {
+  .top-models-section {
+    padding-block: 36px 40px;
+  }
+
+  .tm-head {
+    column-gap: 8px;
+  }
+
+  .tm-filter {
+    --tm-filter-row: 30px;
+    width: 96px;
+    margin-top: 0;
+  }
+
+  .tm-filter-option {
+    font-size: 11px;
+  }
+
+  .tm-filter-option.is-active {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .tm-subtitle {
+    margin-top: 10px;
+  }
+
+  .tm-figure {
+    margin-top: 22px;
   }
 }
 
@@ -1354,7 +1784,7 @@
 }
 
 .api-section .section-heading p {
-  max-width: 560px;
+  max-width: 680px;
   margin: 8px 0 0;
   color: var(--muted-text);
   font-size: 14px;
@@ -1372,7 +1802,7 @@
   gap: 10px;
 }
 
-/* Request path is pinned by GSAP while the agentic layer scrolls over it. */
+/* Request path and Top Models share the base layer under the floating title page. */
 .request-agentic-stack {
   position: relative;
 }
@@ -1380,6 +1810,17 @@
 .request-pin {
   position: relative;
   z-index: 0;
+}
+
+.request-underlay-stage,
+.request-underlay-pages,
+.request-underlay-page {
+  position: relative;
+}
+
+.request-agentic-stack:not(.is-static) .request-underlay-stage {
+  overflow: hidden;
+  background: var(--background);
 }
 
 /* The title and its illustration share one full-height floating panel. */
@@ -1919,7 +2360,7 @@
 }
 
 .usage-heading-copy p {
-  max-width: 520px;
+  max-width: 640px;
   margin: 8px 0 0;
   color: var(--muted-text);
   font-size: 14px;
@@ -2738,6 +3179,15 @@
   .provider-track,
   .code-sample code::after {
     animation: none;
+  }
+
+  .tm-bar-fill {
+    transform: none;
+  }
+
+  .tm-value {
+    transform: translate(-50%, 0);
+    opacity: 1;
   }
 
   .usage-highlight {

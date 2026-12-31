@@ -1,3 +1,5 @@
+import { formatCompactNumber, TOP_MODELS, type TopModelFilter } from './topModels';
+
 export type Locale = 'en' | 'km';
 
 interface UsageCardCopy {
@@ -24,6 +26,12 @@ export interface SiteCopy {
   brand: string;
   localeLabel: string;
   switchLanguageAria: string;
+  notification: {
+    ariaLabel: string;
+    message: string;
+    validUntil: string;
+    signup: string;
+  };
   nav: {
     homeAria: string;
     mainNavAria: string;
@@ -65,6 +73,14 @@ export interface SiteCopy {
       detail: string;
     }[];
     runs: Record<string, { name: string; status: string }>;
+  };
+  topModels: {
+    title: string;
+    subtitles: Record<TopModelFilter, string>;
+    chartAria: Record<TopModelFilter, string>;
+    filterAria: string;
+    filters: Record<TopModelFilter, string>;
+    swipeHint: string;
   };
   modelMap: {
     boardAria: string;
@@ -199,8 +215,14 @@ export const SITE_META = {
 export const COPY: Record<Locale, SiteCopy> = {
   en: {
     brand: SITE_META.brand,
-    localeLabel: 'EN',
+    localeLabel: 'អង់គ្លេស',
     switchLanguageAria: 'Switch language to Khmer',
+    notification: {
+      ariaLabel: 'Site announcement',
+      message: 'New register 2$ credit',
+      validUntil: 'Valid until Jan 31',
+      signup: 'Sign up',
+    },
     nav: {
       homeAria: 'Phkay home',
       mainNavAria: 'Main navigation',
@@ -277,6 +299,26 @@ export const COPY: Record<Locale, SiteCopy> = {
         'privacy-check': { name: 'Privacy check', status: 'Done' },
         'search-rerank': { name: 'Search rerank', status: 'Running' },
       },
+    },
+    topModels: {
+      title: 'The models teams reach for most.',
+      subtitles: {
+        model: 'The 20 most-used models on Phkay, ranked by share of routed requests.',
+        health: 'The 20 most-used models on Phkay, ranked by healthy request rate.',
+        costSaved: 'The 20 most-used models on Phkay, ranked by estimated cost saved.',
+      },
+      chartAria: {
+        model: 'Top 20 models by share of routed requests',
+        health: 'Top 20 models by healthy request rate',
+        costSaved: 'Top 20 models by estimated cost saved',
+      },
+      filterAria: 'Choose top models metric',
+      filters: {
+        model: 'Model',
+        health: 'Health',
+        costSaved: 'Cost Saved',
+      },
+      swipeHint: 'Swipe to explore all 20 models',
     },
     modelMap: {
       boardAria: 'Agent routes',
@@ -418,17 +460,34 @@ export const COPY: Record<Locale, SiteCopy> = {
       faqAria: 'Common questions',
       faqs: [
         {
-          id: 'convert',
-          question: 'Does Phkay convert between API formats?',
+          id: 'what-is-phkay',
+          question: 'What is Phkay?',
           answer:
-            'No. Each request uses its selected native lane and format.',
+            'Phkay is an AI gateway and agent platform. It lets developers and businesses reach leading AI models through one reliable API, with smart routing, automatic failover and transparent budget control.',
         },
         {
-          id: 'prompt-privacy',
-          question:
-            'With Zero Data Retention, does the provider still receive my prompt?',
+          id: 'name-meaning',
+          question: 'What does the name Phkay mean?',
           answer:
-            'Yes, the provider that serves the request receives it. Phkay stores no request content, and the Privacy Policy lists how long each provider keeps it.',
+            'Phkay (ផ្កាយ) is the Khmer word for star. The logo is a star made of two paths, reflecting both our Cambodian heritage and how Phkay routes each AI request.',
+        },
+        {
+          id: 'how-routing-works',
+          question: 'How does Phkay route AI requests?',
+          answer:
+            'Phkay can route each request for balanced cost and quality, for the lowest latency, or with automatic failover to healthy backup providers so critical AI agents stay online.',
+        },
+        {
+          id: 'who-is-phkay-for',
+          question: 'Who is Phkay for?',
+          answer:
+            'Product teams, developers and technology businesses that want to adopt leading AI models without vendor lock-in, from prototype to enterprise scale.',
+        },
+        {
+          id: 'early-access',
+          question: 'How do I get early access to Phkay?',
+          answer:
+            'Enter your work email in the early access form on phkayai.com. For partnerships or investor introductions, write to hi@phkayai.com.',
         },
       ],
     },
@@ -491,6 +550,17 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Reserve the estimated cost of the request.',
             },
           ],
+        },
+        {
+          id: 'top-models',
+          title: 'The models teams reach for most.',
+          paragraphs: [
+            'The most-used models routed through Phkay over the last 30 days, ranked by share of requests.',
+          ],
+          items: TOP_MODELS.map((model) => ({
+            title: model.name,
+            body: `${model.providerName} · ${model.share.toFixed(1)}% share · ${formatCompactNumber(model.requests)} requests`,
+          })),
         },
         {
           id: 'about',
@@ -571,8 +641,14 @@ export const COPY: Record<Locale, SiteCopy> = {
   },
   km: {
     brand: SITE_META.brand,
-    localeLabel: 'ខ្មែរ',
+    localeLabel: 'KH',
     switchLanguageAria: 'ប្តូរភាសាទៅជាភាសាអង់គ្លេស',
+    notification: {
+      ariaLabel: 'សេចក្តីជូនដំណឹងនៅលើគេហទំព័រ',
+      message: 'ចុះឈ្មោះថ្មី ទទួលបាន 2$ credit',
+      validUntil: 'មានសុពលភាពដល់ 31 មករា',
+      signup: 'ចុះឈ្មោះ',
+    },
     nav: {
       homeAria: 'ទំព័រដើម Phkay',
       mainNavAria: 'ម៉ឺនុយចម្បង',
@@ -658,6 +734,26 @@ export const COPY: Record<Locale, SiteCopy> = {
           status: 'កំពុងដំណើរការ',
         },
       },
+    },
+    topModels: {
+      title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
+      subtitles: {
+        model: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមចំណែកកិច្ចការ។',
+        health: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមអត្រាជោគជ័យ។',
+        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមការសន្សំថ្លៃ។',
+      },
+      chartAria: {
+        model: 'ម៉ូឌែលកំពូលទាំង 20 តាមចំណែកកិច្ចការដែលបានបញ្ជូន',
+        health: 'ម៉ូឌែលកំពូលទាំង 20 តាមអត្រាកិច្ចការជោគជ័យ',
+        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 តាមការសន្សំថ្លៃប៉ាន់ស្មាន',
+      },
+      filterAria: 'ជ្រើសរើសម៉ែត្ររបស់ម៉ូឌែលកំពូល',
+      filters: {
+        model: 'ម៉ូឌែល',
+        health: 'ប្រសិទ្ធភាព',
+        costSaved: 'ការសន្សំថ្លៃ',
+      },
+      swipeHint: 'អូសដើម្បីមើលម៉ូឌែលទាំង 20',
     },
     modelMap: {
       boardAria: 'ផ្លូវភ្នាក់ងារ',
@@ -800,17 +896,34 @@ export const COPY: Record<Locale, SiteCopy> = {
       faqAria: 'សំណួរទូទៅ',
       faqs: [
         {
-          id: 'convert',
-          question: 'តើ Phkay បម្លែងរវាងទ្រង់ទ្រាយ សោ ទេ?',
+          id: 'what-is-phkay',
+          question: 'តើ Phkay ជាអ្វី?',
           answer:
-            'ទេ។ កិច្ចការនីមួយៗប្រើផ្លូវ និងទ្រង់ទ្រាយដើមដែលបានជ្រើសរើសរបស់វា។',
+            'Phkay គឺជាច្រកចូល AI និងវេទិកា Agent ដែលអនុញ្ញាតឱ្យអ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មចូលប្រើម៉ូឌែល AI ឈានមុខគេតាមរយៈ API ដែលអាចទុកចិត្តបានតែមួយ ជាមួយការបញ្ជូនឆ្លាតវៃ ការប្តូរទៅអ្នកផ្តល់សេវាបម្រុងស្វ័យប្រវត្តិ និងការគ្រប់គ្រងថវិកាថ្លាតម្លាភាព។',
         },
         {
-          id: 'prompt-privacy',
-          question:
-            'ជាមួយ Zero Data Retention តើអ្នកផ្តល់សេវានៅតែទទួល prompt របស់ខ្ញុំឬទេ?',
+          id: 'name-meaning',
+          question: 'តើឈ្មោះ Phkay មានន័យដូចម្តេច?',
           answer:
-            'ទទួល។ អ្នកផ្តល់សេវាដែលដំណើរការកិច្ចការទទួលវា។ Phkay មិនរក្សាទុកមាតិកាកិច្ចការទេ ហើយគោលការណ៍ឯកជនភាពបង្ហាញថាអ្នកផ្តល់សេវានីមួយៗរក្សាទុកវារយៈពេលប៉ុន្មាន។',
+            'Phkay (ផ្កាយ) គឺជាពាក្យខ្មែរមានន័យថាផ្កាយ។ ឡូហ្គោគឺជាផ្កាយដែលបង្កើតឡើងពីផ្លូវពីរ ដែលឆ្លុះបញ្ចាំងទាំងមរតកកម្ពុជារបស់យើង និងរបៀបដែល Phkay បញ្ជូនរាល់កិច្ចការ AI។',
+        },
+        {
+          id: 'how-routing-works',
+          question: 'តើ Phkay បញ្ជូនកិច្ចការ AI យ៉ាងដូចម្តេច?',
+          answer:
+            'Phkay អាចបញ្ជូនកិច្ចការនីមួយៗដើម្បីមានតុល្យភាពថ្លៃដើម និងគុណភាព ដើម្បីភាពយឺតទាបបំផុត ឬជាមួយការប្តូរទៅអ្នកផ្តល់សេវាបម្រុងដែលមានសុខភាពល្អដោយស្វ័យប្រវត្តិ ដូច្នេះ Agent AI សំខាន់ៗនៅតែដំណើរការ។',
+        },
+        {
+          id: 'who-is-phkay-for',
+          question: 'តើ Phkay សម្រាប់នរណា?',
+          answer:
+            'ក្រុមផលិតផល អ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មបច្ចេកវិទ្យាដែលចង់ប្រើម៉ូឌែល AI ឈានមុខគេដោយគ្មានការជាប់ចំណងអ្នកផ្តល់សេវា ចាប់ពីគម្រោងសាកល្បងរហូតដល់កម្រិតសហគ្រាស។',
+        },
+        {
+          id: 'early-access',
+          question: 'តើខ្ញុំអាចទទួលបានការចូលប្រើមុនសម្រាប់ Phkay យ៉ាងដូចម្តេច?',
+          answer:
+            'បញ្ចូលអ៊ីមែលការងាររបស់អ្នកក្នុងទម្រង់ចូលប្រើមុននៅលើ phkayai.com។ សម្រាប់ភាពជាដៃគូ ឬការណែនាំវិនិយោគិន សូមសរសេរមក hi@phkayai.com។',
         },
       ],
     },
@@ -873,6 +986,17 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃកិច្ចការ។',
             },
           ],
+        },
+        {
+          id: 'top-models',
+          title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
+          paragraphs: [
+            'ម៉ូឌែលដែលត្រូវបានប្រើប្រាស់ច្រើនជាងគេតាមរយៈ Phkay ក្នុងរយៈពេល 30 ថ្ងៃចុងក្រោយ រៀបចំតាមចំណែកនៃកិច្ចការ។',
+          ],
+          items: TOP_MODELS.map((model) => ({
+            title: model.name,
+            body: `${model.providerName} · ចំណែក ${model.share.toFixed(1)}% · ${formatCompactNumber(model.requests)} កិច្ចការ`,
+          })),
         },
         {
           id: 'about',

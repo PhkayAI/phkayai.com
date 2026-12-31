@@ -8,9 +8,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { COPY, type Locale } from '../lib/i18n';
-import { buildConsoleAuthUrl, type LandingStatus } from '../lib/landingControls';
+import { nextHeaderScrolledState } from '../lib/headerScroll';
 import { localizedPath, useLocale } from '../lib/locale';
-import { opticalPaddingStyle, useOpticalTextShift } from '../hooks/useOpticalTextShift';
 import { usePrefersReducedMotion } from '../lib/use-prefers-reduced-motion';
 import { PhkayMark } from './ProviderIcons';
 import './ScrollMorphNavbar.css';
@@ -24,21 +23,16 @@ const BREAKPOINT = 810;
 const NARROW_BREAKPOINT = 680;
 const ROW_HEIGHT = 44;
 
-// The original header stays unchanged until this scroll offset is reached.
-const SCROLL_OFFSET = 120;
-const SCROLL_HYSTERESIS = 24;
-
-// Fixed compact-pill slots so switching language (or auth state) never
-// resizes the pill or shifts its items. Each slot fits the widest label with
-// comfortable side padding; the CTA uses a minimum width instead of hugging
-// its label.
+// Fixed compact-pill slots so switching language never resizes the pill or
+// shifts its items. Each slot fits the widest label with comfortable side
+// padding.
 const COMPACT_LINK_MIN_WIDTHS: Record<string, number> = {
   about: 96,
   apis: 68,
   locale: 64,
 };
 const COMPACT_LINK_FALLBACK_WIDTH = 72;
-const COMPACT_CTA_MIN_WIDTH = 152;
+const COMPACT_PILL_MIN_WIDTH = 640;
 
 interface NavLink {
   key: string;
@@ -58,8 +52,6 @@ interface Metrics {
   compactLabels: number[];
   topBrandText: number;
   compactBrandText: number;
-  topCtaText: number;
-  compactCtaText: number;
 }
 
 const EMPTY_METRICS: Metrics = {
@@ -67,8 +59,6 @@ const EMPTY_METRICS: Metrics = {
   compactLabels: [],
   topBrandText: 0,
   compactBrandText: 0,
-  topCtaText: 0,
-  compactCtaText: 0,
 };
 
 function normalizePath(pathname: string): string {
@@ -111,50 +101,7 @@ function pageShellWidth(viewportWidth: number): number {
   return viewportWidth * 0.8;
 }
 
-function MorphCta({
-  placement,
-  label,
-  href,
-  disabled,
-  onNavigate,
-}: {
-  placement: 'bar' | 'menu';
-  label: string;
-  href: string | null;
-  disabled: boolean;
-  onNavigate?: () => void;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const shift = useOpticalTextShift(ref, [label, placement]);
-  const setRef = (node: HTMLElement | null) => {
-    ref.current = node;
-  };
-  const className = `smn-cta${placement === 'menu' ? ' smn-cta-full' : ''}${
-    disabled ? ' is-disabled' : ''
-  }`;
-  const style = opticalPaddingStyle(shift);
-  const content = (
-    <>
-      <span aria-hidden="true" className="smn-cta-glow" />
-      <span className="smn-cta-label">{label}</span>
-    </>
-  );
-
-  if (href) {
-    return (
-      <a ref={setRef} className={className} href={href} style={style} onClick={onNavigate}>
-        {content}
-      </a>
-    );
-  }
-  return (
-    <button ref={setRef} type="button" className={className} disabled style={style}>
-      {content}
-    </button>
-  );
-}
-
-export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingStatus }) {
+export function ScrollMorphNavbar() {
   const reducedMotion = usePrefersReducedMotion();
   const { copy, locale, switchLocale } = useLocale();
   const otherLocale: Locale = locale === 'en' ? 'km' : 'en';
@@ -194,22 +141,6 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
     [links],
   );
 
-  const cta = useMemo(() => {
-    if (landingStatus === 'register') {
-      const href = buildConsoleAuthUrl(
-        'signin',
-        import.meta.env.VITE_CONSOLE_ORIGIN,
-        import.meta.env.PROD,
-      );
-      return { label: copy.nav.signIn, href, disabled: !href };
-    }
-    return { label: copy.nav.comingSoon, href: null, disabled: true };
-  }, [landingStatus, copy]);
-
-  const alternateCta = landingStatus === 'register'
-    ? COPY[otherLocale].nav.signIn
-    : COPY[otherLocale].nav.comingSoon;
-
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   // Hidden measurement nodes for both the original header and the compact pill.
@@ -217,8 +148,6 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
   const measureBrandCompactRef = useRef<HTMLSpanElement | null>(null);
   const measureLinkTopRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const measureLinkCompactRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const measureCtaTopRef = useRef<HTMLSpanElement | null>(null);
-  const measureCtaCompactRef = useRef<HTMLSpanElement | null>(null);
 
   const rootWidthRef = useRef(0);
   const metricsRef = useRef<Metrics>(EMPTY_METRICS);
@@ -230,6 +159,7 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
   const [transitionsOn, setTransitionsOn] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState(-1);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [panelMounted, setPanelMounted] = useState(false);
@@ -284,15 +214,11 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
         ),
         topBrandText: read(measureBrandTopRef.current),
         compactBrandText: read(measureBrandCompactRef.current),
-        topCtaText: read(measureCtaTopRef.current),
-        compactCtaText: read(measureCtaCompactRef.current),
       };
       const prev = metricsRef.current;
       if (
         prev.topBrandText === next.topBrandText &&
         prev.compactBrandText === next.compactBrandText &&
-        prev.topCtaText === next.topCtaText &&
-        prev.compactCtaText === next.compactCtaText &&
         prev.topLabels.length === next.topLabels.length &&
         prev.topLabels.every((w, i) => w === next.topLabels[i]) &&
         prev.compactLabels.length === next.compactLabels.length &&
@@ -310,7 +236,7 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
       document.fonts.ready.then(measure).catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rootW, narrow, cta.label, linksKey]);
+  }, [rootW, narrow, linksKey]);
 
   // Enable morph transitions only after the first measurement frame.
   useEffect(() => {
@@ -324,11 +250,8 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
     let raf = 0;
     const update = () => {
       raf = 0;
-      const y = Math.max(0, window.scrollY);
       setScrolled((prev) => {
-        let next = prev;
-        if (!prev && y > SCROLL_OFFSET) next = true;
-        else if (prev && y < Math.max(0, SCROLL_OFFSET - SCROLL_HYSTERESIS)) next = false;
+        const next = nextHeaderScrolledState(prev, window.scrollY);
         return next === prev ? prev : next;
       });
     };
@@ -493,23 +416,23 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
   const topRowY = topH / 2 - ROW_HEIGHT / 2;
   const rightEdge = shellX + shellW - headerPad;
 
-  const ctaWTop = metrics.topCtaText + 34;
+  const topLinkWidths = links.map(
+    (_, index) => (metrics.topLabels[index] ?? 0) + 36,
+  );
   const groupWTop =
-    metrics.topLabels.reduce((sum, width) => sum + width, 0) +
-    topGap * Math.max(0, links.length - 1);
+    topLinkWidths.reduce((sum, width) => sum + width, 0) +
+    2 * Math.max(0, links.length - 1);
 
   const logoXTop = shellX + headerPad;
-  const linksXTop = rightEdge - ctaWTop - topGap - groupWTop;
-  const ctaXTop = rightEdge - ctaWTop;
+  const linksXTop = rightEdge - groupWTop;
 
-  // On very narrow phones the full top row (brand + links + CTA) cannot fit.
-  // Fall back to brand + burger there; the menu carries the links and CTA.
+  // On very narrow phones the full top row (brand + links) cannot fit.
+  // Fall back to brand + burger there; the menu carries the links.
   const topBrandW =
     (narrow ? 26 + 8 : 30 + 11) + metrics.topBrandText;
   const topCompact =
     isMobile &&
-    metrics.topCtaText > 0 &&
-    groupWTop + 2 * topGap + ctaWTop > rightEdge - (logoXTop + topBrandW);
+    groupWTop + topGap > rightEdge - (logoXTop + topBrandW);
 
   // Compact pill metrics (Framer component math).
   const compactLogoW = 26 + 8 + metrics.compactBrandText;
@@ -522,17 +445,18 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
   const groupWCompact =
     compactLinkWidths.reduce((sum, width) => sum + width, 0) +
     2 * Math.max(0, links.length - 1);
-  const ctaWCompact = Math.max(COMPACT_CTA_MIN_WIDTH, metrics.compactCtaText + 44);
+  const compactPillContentW = Math.ceil(
+    26 + compactLogoW + 36 + groupWCompact + 24,
+  );
   const compactPillW = Math.min(
-    Math.ceil(26 + compactLogoW + 36 + groupWCompact + 24 + ctaWCompact + 10),
+    Math.max(compactPillContentW, COMPACT_PILL_MIN_WIDTH),
     Math.min(rootW, MAX_WIDTH),
   );
 
   let pillXCompact = (rootW - compactPillW) / 2;
   let pillWCompact = compactPillW;
   let logoXCompact = pillXCompact + 26;
-  let linksXCompact = logoXCompact + compactLogoW + 36;
-  let ctaXCompact = linksXCompact + groupWCompact + 24;
+  let linksXCompact = pillXCompact + compactPillW - 24 - groupWCompact;
   let burgerXCompact = rootW - 12 - 10 - ROW_HEIGHT;
 
   if (isMobile) {
@@ -552,19 +476,32 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
   const rowY = morphed ? compactRowY : topRowY;
   const logoX = morphed ? logoXCompact : logoXTop;
   const linksX = morphed ? linksXCompact : linksXTop;
-  const ctaX = morphed ? ctaXCompact : ctaXTop;
   const burgerX = morphed
     ? burgerXCompact
     : topCompact
       ? rightEdge - ROW_HEIGHT
       : burgerXCompact;
 
-  // The compact bar shows links + CTA on desktop/tablet, logo + burger below 810px.
+  // The compact bar shows right-aligned links on desktop/tablet, and
+  // logo + burger below 810px.
   const linksHidden = isMobile && (morphed || topCompact);
   const burgerHidden = !isMobile || (!morphed && !topCompact);
 
-  // Active section link from scrollspy.
+  // Active section link from scrollspy, with pointer hover temporarily
+  // overriding it — matching the Framer component's single sliding indicator.
   const activeIndex = activeSection;
+  const highlightedIndex = hoveredIndex ?? activeIndex;
+  const displayedLinkWidths = morphed ? compactLinkWidths : topLinkWidths;
+  const indicatorWidth =
+    highlightedIndex >= 0 ? displayedLinkWidths[highlightedIndex] ?? 0 : 0;
+  const indicatorX =
+    highlightedIndex > 0
+      ? displayedLinkWidths
+          .slice(0, highlightedIndex)
+          .reduce((sum, width) => sum + width + 2, 0)
+      : 0;
+  const indicatorVisible =
+    highlightedIndex >= 0 && !linksHidden && indicatorWidth > 0;
 
   // ---- Handlers ------------------------------------------------------------
   const handleLinkClick = (
@@ -610,13 +547,7 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
       <div
         ref={rootRef}
         className={rootClassName}
-        style={
-          {
-            height: topH,
-            '--smn-top-cta-w': `${ctaWTop}px`,
-            '--smn-compact-cta-w': `${ctaWCompact}px`,
-          } as CSSProperties
-        }
+        style={{ height: topH }}
       >
         {/* Original header chrome, contained in the page body width: visible before scrolling only. */}
         <div
@@ -655,16 +586,27 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
 
           <div
             className={`smn-links smn-morph${linksHidden ? ' is-hidden' : ''}`}
-            style={{ transform: translate(linksX, rowY), gap: morphed ? 2 : topGap }}
+            style={{ transform: translate(linksX, rowY), gap: 2 }}
             aria-hidden={linksHidden || undefined}
             inert={linksHidden ? true : undefined}
+            onMouseLeave={() => setHoveredIndex(null)}
           >
+            <span
+              aria-hidden="true"
+              className="smn-link-indicator"
+              style={{
+                width: indicatorWidth,
+                transform: translate(indicatorX, 0),
+                opacity: indicatorVisible ? 1 : 0,
+              }}
+            />
             {links.map((link, index) => {
               const isActive = index === activeIndex;
+              const isHighlighted = index === highlightedIndex;
               return (
                 <a
                   key={link.key}
-                  className="smn-link"
+                  className={`smn-link${isHighlighted ? ' is-highlighted' : ''}`}
                   href={link.href}
                   lang={link.locale}
                   hrefLang={link.locale}
@@ -673,10 +615,13 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
                   tabIndex={linksHidden ? -1 : undefined}
                   style={
                     {
-                      '--smn-top-w': `${metrics.topLabels[index] ?? 0}px`,
+                      '--smn-top-w': `${topLinkWidths[index] ?? 36}px`,
                       '--smn-compact-w': `${compactLinkWidths[index] ?? COMPACT_LINK_FALLBACK_WIDTH}px`,
                     } as CSSProperties
                   }
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onFocus={() => setHoveredIndex(index)}
+                  onBlur={() => setHoveredIndex(null)}
                   onClick={(event) => {
                     if (link.locale) handleLocaleClick(event);
                     else handleLinkClick(event, link.href);
@@ -686,20 +631,6 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
                 </a>
               );
             })}
-          </div>
-
-          <div
-            className={`smn-cta-wrap smn-morph${linksHidden ? ' is-hidden' : ''}`}
-            style={{ transform: translate(ctaX, rowY) }}
-            aria-hidden={linksHidden || undefined}
-            inert={linksHidden ? true : undefined}
-          >
-            <MorphCta
-              placement="bar"
-              label={cta.label}
-              href={cta.href}
-              disabled={cta.disabled}
-            />
           </div>
 
           {isMobile && (
@@ -755,18 +686,6 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
                   </a>
                 );
               })}
-              <div
-                className="smn-menu-cta"
-                style={{ '--smn-item-index': links.length } as CSSProperties}
-              >
-                <MorphCta
-                  placement="menu"
-                  label={cta.label}
-                  href={cta.href}
-                  disabled={cta.disabled}
-                  onNavigate={() => setMenuOpen(false)}
-                />
-              </div>
             </div>
           )}
         </nav>
@@ -803,14 +722,6 @@ export function ScrollMorphNavbar({ landingStatus }: { landingStatus: LandingSta
               <span>{link.alternateLabel}</span>
             </span>
           ))}
-          <span ref={measureCtaTopRef} className="smn-measure-cta-top">
-            <span>{cta.label}</span>
-            <span>{alternateCta}</span>
-          </span>
-          <span ref={measureCtaCompactRef} className="smn-measure-cta-compact">
-            <span>{cta.label}</span>
-            <span>{alternateCta}</span>
-          </span>
         </div>
       </div>
     </div>

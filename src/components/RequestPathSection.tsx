@@ -39,10 +39,9 @@ const outputs = [
 export function RequestPathSection() {
   const { copy } = useLocale();
   const checks = copy.requestPath.checks;
-  const { board, frame, setFrame, moving } = useWorkflowCycle(stages * runs.length, stageMs);
+  const { board, moving, frame, setFrame } = useWorkflowCycle(stages * runs.length, stageMs);
   const stage = frame % stages;
   const route = Math.floor(frame / stages);
-  const run = runs[route];
 
   return (
     <div className="about-shell">
@@ -75,12 +74,22 @@ export function RequestPathSection() {
                 })}
               </div>
               <div className="rp-hub">
-                <svg className="workflow-lines" viewBox="0 0 160 256" preserveAspectRatio="none" aria-hidden="true">
+                <svg
+                  className="workflow-lines rp-flow-lines"
+                  viewBox="0 0 160 256"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
                   {inputs.map((path, i) => (
                     <TrafficLine key={path} path={path} active={stage === i} moving={moving} />
                   ))}
                   {outputs.map((path, i) => (
-                    <TrafficLine key={path} path={path} active={stage === dispatch && route === i} moving={moving} />
+                    <TrafficLine
+                      key={path}
+                      path={path}
+                      active={stage === dispatch && route === i}
+                      moving={moving}
+                    />
                   ))}
                 </svg>
                 <PhkayMark className="rp-mark" />
@@ -99,12 +108,6 @@ export function RequestPathSection() {
                 })}
               </div>
             </div>
-            <figcaption className="rp-caption">
-              <strong><LocalizedText>{c => c.requestPath.runs[run.id]?.name ?? run.id}</LocalizedText></strong>
-              <LocalizedText>{({ requestPath }) => stage === dispatch
-                ? `${run.model} · ${requestPath.runs[run.id]?.status ?? ''}`
-                : requestPath.checks[stage].detail}</LocalizedText>
-            </figcaption>
           </figure>
         </section>
       </div>
