@@ -3,48 +3,39 @@ import { COPY, SITE_META, type Locale } from './i18n';
 // The apex domain 308-redirects to www, so www is the canonical origin.
 export const SITE_URL = `https://www.${SITE_META.domain}`;
 
-export type PageId = 'home' | 'about';
+type PageId = 'home';
 
 export interface PageRoute {
   id: PageId;
   locale: Locale;
-  /** Path with leading and trailing slash, e.g. "/km/about/". */
+  /** Path with leading and trailing slash, e.g. "/km/". */
   path: string;
 }
 
 export const PAGES: readonly PageRoute[] = [
   { id: 'home', locale: 'en', path: '/' },
   { id: 'home', locale: 'km', path: '/km/' },
-  { id: 'about', locale: 'en', path: '/about/' },
-  { id: 'about', locale: 'km', path: '/km/about/' },
 ];
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_US', km: 'km_KH' };
 
-export function pathFor(locale: Locale, id: PageId): string {
-  const found = PAGES.find((page) => page.locale === locale && page.id === id);
+export function pathFor(locale: Locale, _id: PageId = 'home'): string {
+  const found = PAGES.find((page) => page.locale === locale && page.id === _id);
   return found ? found.path : '/';
-}
-
-/** Maps a URL pathname to the page it represents. Unknown paths fall back to home (EN). */
-export function routeFromPath(pathname: string): PageRoute {
-  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  return PAGES.find((page) => page.path === normalized) ?? PAGES[0];
 }
 
 export const absoluteUrl = (path: string): string => `${SITE_URL}${path}`;
 
-export function ogImagePath(page: PageRoute): string {
-  const name = page.id === 'home' ? 'home' : 'about';
-  return `/og/${name}${page.locale === 'km' ? '-km' : ''}.png`;
+function ogImagePath(page: PageRoute): string {
+  return `/og/home${page.locale === 'km' ? '-km' : ''}.png`;
 }
 
-export interface Alternate {
+interface Alternate {
   hreflang: string;
   href: string;
 }
 
-export interface PageMeta {
+interface PageMeta {
   route: PageRoute;
   title: string;
   description: string;
@@ -59,16 +50,15 @@ export interface PageMeta {
 
 export function getPageMeta(route: PageRoute): PageMeta {
   const copy = COPY[route.locale];
-  const isAbout = route.id === 'about';
-  const title = isAbout ? copy.seo.aboutTitle : copy.seo.homeTitle;
-  const description = isAbout ? copy.seo.aboutDescription : copy.seo.homeDescription;
+  const title = copy.seo.homeTitle;
+  const description = copy.seo.homeDescription;
   const canonical = absoluteUrl(route.path);
   const other: Locale = route.locale === 'en' ? 'km' : 'en';
 
   const alternates: Alternate[] = [
-    { hreflang: 'en', href: absoluteUrl(pathFor('en', route.id)) },
-    { hreflang: 'km', href: absoluteUrl(pathFor('km', route.id)) },
-    { hreflang: 'x-default', href: absoluteUrl(pathFor('en', route.id)) },
+    { hreflang: 'en', href: absoluteUrl(pathFor('en', 'home')) },
+    { hreflang: 'km', href: absoluteUrl(pathFor('km', 'home')) },
+    { hreflang: 'x-default', href: absoluteUrl(pathFor('en', 'home')) },
   ];
 
   const orgId = `${SITE_URL}/#organization`;
@@ -103,7 +93,7 @@ export function getPageMeta(route: PageRoute): PageMeta {
       inLanguage: ['en', 'km'],
     },
     {
-      '@type': isAbout ? 'AboutPage' : 'WebPage',
+      '@type': 'WebPage',
       '@id': pageId,
       url: canonical,
       name: title,
@@ -119,37 +109,21 @@ export function getPageMeta(route: PageRoute): PageMeta {
       name: 'Phkay AI Gateway',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Web',
-      description: COPY.en.hero.description,
+      description: copy.hero.description,
       publisher: { '@id': orgId },
       url: `${SITE_URL}/`,
     },
-  ];
-
-  if (isAbout) {
-    graph.push({
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: SITE_META.brand,
-          item: absoluteUrl(pathFor(route.locale, 'home')),
-        },
-        { '@type': 'ListItem', position: 2, name: copy.nav.about, item: canonical },
-      ],
-    });
-  } else {
-    graph.push({
+    {
       '@type': 'FAQPage',
       '@id': `${canonical}#faq`,
       inLanguage: route.locale,
-      mainEntity: copy.seo.faq.map((item) => ({
+      mainEntity: copy.usage.faqs.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },
       })),
-    });
-  }
+    },
+  ];
 
   return {
     route,

@@ -3,6 +3,8 @@ import path from 'node:path';
 import { generateOgImages } from './og';
 import { COPY, SITE_META } from '../src/lib/i18n';
 import { PAGES, SITE_URL, absoluteUrl, getPageMeta, pathFor, type PageRoute } from '../src/lib/seo';
+import { LEGAL_DOCS, LEGAL_STATUS } from '../src/legal/legal';
+import { legalPath, renderLegalPage } from '../src/legal/render';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -11,17 +13,15 @@ const today = new Date().toISOString().slice(0, 10);
 const esc = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Latin Space Grotesk 700 (headline) and Inter 400 (body) paint the first screen, so fetch them early. */
+/** Self-hosted brand fonts paint the first screen, so fetch them early. */
 function fontPreloads(route: PageRoute): string[] {
-  const assets = fs.readdirSync(path.join(dist, 'assets'));
-  const wanted = [/^space-grotesk-latin-700-normal-.*\.woff2$/, /^inter-latin-400-normal-.*\.woff2$/];
-  if (route.locale === 'km') wanted.push(/^noto-sans-khmer-khmer-700-normal-.*\.woff2$/);
-  return wanted.flatMap((pattern) => {
-    const file = assets.find((name) => pattern.test(name));
-    return file
-      ? [`<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`]
-      : [];
-  });
+  const fonts = ['/fonts/space-grotesk.woff2', '/fonts/inter.woff2'];
+  if (route.locale === 'km') {
+    fonts.push('/fonts/khmer-os-muol-light.woff2', '/fonts/khmer-os-siem-reap.woff2');
+  }
+  return fonts.map(
+    (font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin />`,
+  );
 }
 
 function headBlock(route: PageRoute): string {
@@ -36,7 +36,7 @@ function headBlock(route: PageRoute): string {
     `<link rel="canonical" href="${m.canonical}" />`,
     ...m.alternates.map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`),
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${SITE_META.brand}" />`,
+    `<meta property="og:site_name" content="${esc(COPY[route.locale].brand)}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
     `<meta property="og:url" content="${m.canonical}" />`,
@@ -61,10 +61,14 @@ function sectionsHtml(copy: (typeof COPY)['en']): string {
   const sections = copy.content.sections
     .map(
       (sec) =>
-        `<section id="${sec.id}"><h2>${esc(sec.title)}</h2>${sec.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}${sec.items ? `<dl>${sec.items.map((i) => `<dt>${esc(i.title)}</dt><dd>${esc(i.body)}</dd>`).join('')}</dl>` : ''}</section>`,
+        `<section id="${sec.id}"><h2>${esc(sec.title)}</h2>${sec.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}${
+          sec.items
+            ? `<dl>${sec.items.map((i) => `<dt>${esc(i.title)}</dt><dd>${esc(i.body)}</dd>`).join('')}</dl>`
+            : ''
+        }</section>`,
     )
     .join('\n');
-  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.seo.faq
+  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.usage.faqs
     .map((f) => `<details open><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`)
     .join('')}</section>`;
   return `${sections}\n${faq}`;
@@ -74,39 +78,29 @@ function sectionsHtml(copy: (typeof COPY)['en']): string {
 function bodyBlock(route: PageRoute): string {
   const copy = COPY[route.locale];
   const home = pathFor(route.locale, 'home');
-  const about = pathFor(route.locale, 'about');
   const other = route.locale === 'en' ? 'km' : 'en';
-  const nav = `<nav aria-label="Primary"><a href="${home}">${esc(SITE_META.brand)}</a> <a href="${about}">${esc(copy.nav.about)}</a> <a href="mailto:${SITE_META.email}">${esc(copy.nav.contact)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
+  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(copy.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
 
-  const sectionLinks = copy.content.sections
-    .map((sec) => `<a href="${home}#${sec.id}">${esc(sec.title)}</a>`)
-    .join(' ');
-  const footer = `<footer><p>${sectionLinks} <a href="${home}#faq">${esc(copy.seo.faqTitle)}</a></p><p>© ${new Date().getFullYear()} ${SITE_META.brand} · ${esc(copy.footer.origin)} · <a href="${SITE_META.githubUrl}">${esc(copy.footer.github)}</a> · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a></p></footer>`;
+  const sectionLinks = [
+    `<a href="${home}#request-path">${esc(copy.footer.requestPath)}</a>`,
+    `<a href="${home}#apis">${esc(copy.footer.apiDocs)}</a>`,
+    `<a href="${home}#usage">${esc(copy.footer.usageAndData)}</a>`,
+    `<a href="${home}#faq">${esc(copy.footer.commonQuestions)}</a>`,
+  ].join(' ');
+  const legalLinks = [
+    `<a href="/terms/">${esc(copy.footer.terms)}</a>`,
+    `<a href="/privacy/">${esc(copy.footer.privacy)}</a>`,
+    `<a href="/acceptable-use/">${esc(copy.footer.acceptableUse)}</a>`,
+  ].join(' ');
+  const footer = `<footer><p>${sectionLinks}</p><p>${legalLinks}</p><p>© ${new Date().getFullYear()} ${esc(copy.brand)} · <a href="mailto:${SITE_META.email}">${SITE_META.email}</a> · <a href="${SITE_META.githubUrl}">GitHub</a></p></footer>`;
 
-  let main: string;
-  if (route.id === 'about') {
-    const a = copy.about;
-    main = `<main><article>
-<p>${esc(a.kicker)}</p>
-<h1>${esc(a.title)}</h1>
-<p>${esc(a.leadPrefix)} (${esc(a.leadMiddle)}) ${esc(a.leadSuffix)}</p>
-<section><h2>${esc(a.pillar1Title)}</h2><p>${esc(a.pillar1Body)}</p></section>
-<section><h2>${esc(a.pillar2Title)}</h2><p>${esc(a.pillar2Body)}</p></section>
-<p>${esc(a.origin)}</p>
-<p><a href="${home}">${esc(a.secondaryAction)}</a></p>
-</article>
-${sectionsHtml(copy)}
-</main>`;
-  } else {
-    const hero = copy.hero;
-    main = `<main>
-<p>${esc(hero.eyebrowPrimary)} / ${esc(hero.eyebrowSecondary)}</p>
-<h1>${esc(hero.headlineLine1)} ${esc(hero.headlineLine2)}</h1>
+  const hero = copy.hero;
+  const main = `<main>
+<h1>${esc(hero.headlineLine1)} ${esc(hero.headlinePrefix)}${esc(hero.headlineAccent)}</h1>
 <p>${esc(hero.description)}</p>
-<ul>${hero.pillars.map((p) => `<li><strong>${esc(p.label)}</strong>: ${esc(p.value)}</li>`).join('')}</ul>
+<p><a href="${home}#apis">${esc(hero.readApiDocs)}</a></p>
 ${sectionsHtml(copy)}
 </main>`;
-  }
   return `<div id="seo-static" style="max-width:720px;margin:0 auto;padding:24px;line-height:1.6"><header>${nav}</header>${main}${footer}</div>`;
 }
 
@@ -122,10 +116,17 @@ function sitemap(): string {
     const alts = getPageMeta(route)
       .alternates.map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`)
       .join('\n');
-    const priority = route.id === 'home' ? (route.locale === 'en' ? '1.0' : '0.9') : '0.7';
+    const priority = route.locale === 'en' ? '1.0' : '0.9';
     return `  <url>\n    <loc>${absoluteUrl(route.path)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${alts}\n  </url>`;
-  }).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  });
+  // Legal pages join the sitemap only after legal review (LEGAL_STATUS = 'published').
+  const legal =
+    LEGAL_STATUS === 'published'
+      ? LEGAL_DOCS.map(
+          (doc) => `  <url>\n    <loc>${absoluteUrl(legalPath(doc))}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>`,
+        )
+      : [];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...urls, ...legal].join('\n')}\n</urlset>\n`;
 }
 
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
@@ -137,6 +138,7 @@ function robots(): string {
 
 function llmsTxt(): string {
   const en = COPY.en;
+  const km = COPY.km;
   return `# ${SITE_META.brand}
 
 > ${en.seo.homeDescription}
@@ -144,11 +146,9 @@ function llmsTxt(): string {
 ${SITE_META.brand} (Khmer: ${SITE_META.brandKhmer}, "star") is an AI infrastructure startup from Cambodia. Contact: ${SITE_META.email}
 
 ## Pages
-- [Home](${absoluteUrl('/')}): ${en.hero.headlineLine1} ${en.hero.headlineLine2}
-- [About](${absoluteUrl('/about/')}): ${en.seo.aboutDescription}
-- [Khmer home](${absoluteUrl('/km/')}): ខ្មែរ
-- [Khmer about](${absoluteUrl('/km/about/')}): ខ្មែរ
-
+- [Home](${absoluteUrl('/')}): ${en.hero.headlineLine1} ${en.hero.headlinePrefix}${en.hero.headlineAccent}
+- [Khmer home](${absoluteUrl('/km/')}): ${km.hero.headlineLine1} ${km.hero.headlinePrefix}${km.hero.headlineAccent}
+${LEGAL_STATUS === 'published' ? LEGAL_DOCS.map((doc) => `- [${doc.title}](${absoluteUrl(legalPath(doc))}): ${doc.description}`).join('\n') + '\n' : ''}
 ## Optional
 - [Full content](${absoluteUrl('/llms-full.txt')})
 - [GitHub](${SITE_META.githubUrl})
@@ -157,31 +157,24 @@ ${SITE_META.brand} (Khmer: ${SITE_META.brandKhmer}, "star") is an AI infrastruct
 
 function llmsFull(): string {
   const en = COPY.en;
-  const routes = Object.values(en.star.routes)
-    .map((r) => `- ${r.label} (${r.strategy}): ${r.summary}`)
-    .join('\n');
-  const pillars = en.hero.pillars.map((p) => `- ${p.label}: ${p.value}`).join('\n');
-  const faq = en.seo.faq.map((f) => `### ${f.question}\n${f.answer}`).join('\n\n');
+  const sections = en.content.sections
+    .map((section) => {
+      const paragraphs = section.paragraphs.join('\n\n');
+      const items = section.items
+        ? `\n\n${section.items.map((item) => `- ${item.title}: ${item.body}`).join('\n')}`
+        : '';
+      return `## ${section.title}\n${paragraphs}${items}`;
+    })
+    .join('\n\n');
+  const faq = en.usage.faqs.map((f) => `### ${f.question}\n${f.answer}`).join('\n\n');
   return `# ${SITE_META.brand} — full content
 
 ${en.seo.homeDescription}
 
-## ${en.hero.headlineLine1} ${en.hero.headlineLine2}
+## ${en.hero.headlineLine1} ${en.hero.headlinePrefix}${en.hero.headlineAccent}
 ${en.hero.description}
 
-${pillars}
-
-## Routing modes
-${routes}
-
-## About
-${en.about.leadPrefix} (${en.about.leadMiddle}) ${en.about.leadSuffix}
-
-### ${en.about.pillar1Title}
-${en.about.pillar1Body}
-
-### ${en.about.pillar2Title}
-${en.about.pillar2Body}
+${sections}
 
 ## ${en.seo.faqTitle}
 
@@ -203,12 +196,22 @@ async function main(): Promise<void> {
     fs.writeFileSync(path.join(dir, 'index.html'), renderPage(template, route));
   }
 
+  const year = new Date().getFullYear();
+  for (const doc of LEGAL_DOCS) {
+    const dir = path.join(dist, legalPath(doc));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      renderLegalPage(doc, { siteUrl: SITE_URL, brand: SITE_META.brand, email: SITE_META.email }, year),
+    );
+  }
+
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(dist, 'robots.txt'), robots());
   fs.writeFileSync(path.join(dist, 'llms.txt'), llmsTxt());
   fs.writeFileSync(path.join(dist, 'llms-full.txt'), llmsFull());
   await generateOgImages(dist);
-  console.log(`prerendered ${PAGES.length} pages, sitemap, robots, llms.txt, og images`);
+  console.log(`prerendered ${PAGES.length} pages, ${LEGAL_DOCS.length} legal pages (${LEGAL_STATUS}), sitemap, robots, llms.txt, og images`);
 }
 
 main().catch((error) => {

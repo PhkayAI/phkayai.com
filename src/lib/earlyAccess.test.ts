@@ -1,40 +1,75 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { joinEarlyAccess, loadJoinedEmail, saveJoinedEmail } from './earlyAccess';
+import test from 'node:test';
+import {
+  earlyAccessConfig,
+  isValidEmail,
+  joinEarlyAccess,
+  loadJoinedEmail,
+  normalizeEmail,
+  saveJoinedEmail,
+} from './earlyAccess.ts';
 
-const clientReturning = (response: { data: unknown; error: unknown }) =>
-  ({ rpc: async () => response }) as never;
+const config = { url: 'https://abc.supabase.co', key: 'sb_publishable_test' };
 
-test('passes through known results from the database', async () => {
-  for (const result of ['joined', 'duplicate', 'invalid'] as const) {
-    const client = clientReturning({ data: result, error: null });
-    assert.equal(await joinEarlyAccess(client, 'dev@example.com'), result);
-  }
+function fakeFetch(status: number, body: unknown, seen?: { url?: string; init?: RequestInit }) {
+  return (async (url: string | URL | Request, init?: RequestInit) => {
+    if (seen) {
+      seen.url = String(url);
+      seen.init = init;
+    }
+    return new Response(JSON.stringify(body), { status });
+  }) as typeof fetch;
+}
+
+test('normalizes and validates emails', () => {
+  assert.equal(normalizeEmail('  Dev@Company.COM '), 'dev@company.com');
+  assert.equal(isValidEmail('dev@company.com'), true);
+  assert.equal(isValidEmail('dev@company'), false);
+  assert.equal(isValidEmail(''), false);
+  assert.equal(isValidEmail(`${'a'.repeat(250)}@b.co`), false);
 });
 
-test('never reports success when the request fails', async () => {
-  const errored = clientReturning({ data: null, error: { message: 'boom' } });
-  const unexpected = clientReturning({ data: null, error: null });
-  const offline = { rpc: async () => Promise.reject(new Error('offline')) } as never;
-
-  for (const client of [errored, unexpected, offline, null]) {
-    assert.equal(await joinEarlyAccess(client, 'dev@example.com'), 'failed');
-  }
+test('config needs both env vars and an https origin', () => {
+  assert.equal(earlyAccessConfig({}), null);
+  assert.equal(earlyAccessConfig({ VITE_SUPABASE_URL: 'https://abc.supabase.co' }), null);
+  assert.equal(
+    earlyAccessConfig({ VITE_SUPABASE_URL: 'http://abc.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }),
+    null,
+  );
+  assert.deepEqual(
+    earlyAccessConfig({ VITE_SUPABASE_URL: 'https://abc.supabase.co/', VITE_SUPABASE_PUBLISHABLE_KEY: ' k ' }),
+    { url: 'https://abc.supabase.co', key: 'k' },
+  );
 });
 
-test('remembers the joined email and tolerates unavailable storage', () => {
-  const items = new Map<string, string>();
+test('posts the email to the RPC and maps the answer', async () => {
+  const seen: { url?: string; init?: RequestInit } = {};
+  assert.equal(await joinEarlyAccess(config, 'dev@company.com', fakeFetch(200, 'joined', seen)), 'joined');
+  assert.equal(seen.url, 'https://abc.supabase.co/rest/v1/rpc/join_early_access');
+  assert.equal(seen.init?.method, 'POST');
+  assert.equal(seen.init?.body, JSON.stringify({ p_email: 'dev@company.com' }));
+  assert.equal(await joinEarlyAccess(config, 'x', fakeFetch(200, 'duplicate')), 'duplicate');
+  assert.equal(await joinEarlyAccess(config, 'x', fakeFetch(200, 'something')), 'failed');
+  assert.equal(await joinEarlyAccess(config, 'x', fakeFetch(500, 'joined')), 'failed');
+  assert.equal(await joinEarlyAccess(null, 'x', fakeFetch(200, 'joined')), 'failed');
+});
+
+test('remembers the joined email when storage works and ignores storage errors', () => {
+  const store = new Map<string, string>();
   const storage = {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
   };
-  assert.equal(loadJoinedEmail(storage), null);
-  saveJoinedEmail('dev@example.com', storage);
-  assert.equal(loadJoinedEmail(storage), 'dev@example.com');
-
-  const blocked = () => {
-    throw new Error('blocked');
+  saveJoinedEmail('dev@company.com', storage);
+  assert.equal(loadJoinedEmail(storage), 'dev@company.com');
+  const broken = {
+    getItem: () => {
+      throw new Error('blocked');
+    },
+    setItem: () => {
+      throw new Error('blocked');
+    },
   };
-  assert.equal(loadJoinedEmail({ getItem: blocked }), null);
-  assert.doesNotThrow(() => saveJoinedEmail('dev@example.com', { setItem: blocked }));
+  assert.doesNotThrow(() => saveJoinedEmail('a@b.co', broken));
+  assert.equal(loadJoinedEmail(broken), null);
 });

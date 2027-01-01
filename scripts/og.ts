@@ -9,8 +9,8 @@ const font = (pkg: string, file: string) =>
   fs.readFileSync(path.join(root, 'node_modules/@fontsource', pkg, 'files', file));
 
 const fonts = [
-  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff'), weight: 700 as const, style: 'normal' as const },
-  { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500 as const, style: 'normal' as const },
+  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff2'), weight: 700 as const, style: 'normal' as const },
+  { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff2'), weight: 500 as const, style: 'normal' as const },
 ];
 
 const INK = '#21182C';
@@ -47,17 +47,10 @@ const en = COPY.en;
 const cards: Card[] = [
   {
     file: 'home',
-    kicker: `${en.hero.eyebrowPrimary} / ${en.hero.eyebrowSecondary}`,
+    kicker: 'AI GATEWAY / AGENT PLATFORM',
     line1: en.hero.headlineLine1,
-    line2: en.hero.headlineLine2,
-    sub: 'One API for leading AI models. Smart routing, failover and budget control.',
-  },
-  {
-    file: 'about',
-    kicker: 'ABOUT PHKAY',
-    line1: 'A guiding star for',
-    line2: 'modern AI products.',
-    sub: 'AI infrastructure startup. Built in Cambodia.',
+    line2: `${en.hero.headlinePrefix}${en.hero.headlineAccent}`,
+    sub: en.seo.homeDescription,
   },
 ];
 
