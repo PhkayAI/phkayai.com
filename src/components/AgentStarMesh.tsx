@@ -9,7 +9,7 @@ const routes = [
     model: demoModels.opus.name, provider: 'claude', company: 'Anthropic',
   },
   {
-    id: 'router',
+    id: 'tools',
     model: demoModels.gpt.name, provider: 'openai', company: 'OpenAI',
   },
   {
@@ -17,7 +17,7 @@ const routes = [
     model: demoModels.gemini.name, provider: 'gemini', company: 'Google',
   },
   {
-    id: 'failover',
+    id: 'reviewer',
     model: demoModels.sonnet.name, provider: 'claude', company: 'Anthropic',
   },
 ] as const;

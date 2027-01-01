@@ -27,9 +27,10 @@ const ROW_HEIGHT = 44;
 // shifts its items. Each slot fits the widest label with comfortable side
 // padding.
 const COMPACT_LINK_MIN_WIDTHS: Record<string, number> = {
-  about: 96,
+  how: 124,
   apis: 68,
-  locale: 64,
+  faq: 72,
+  locale: 76,
 };
 const COMPACT_LINK_FALLBACK_WIDTH = 72;
 const COMPACT_PILL_MIN_WIDTH = 640;
@@ -41,6 +42,7 @@ interface NavLink {
   href: string;
   sectionId?: string;
   locale?: Locale;
+  isCta?: boolean;
 }
 
 interface Sizes {
@@ -101,7 +103,7 @@ function pageShellWidth(viewportWidth: number): number {
   return viewportWidth * 0.8;
 }
 
-export function ScrollMorphNavbar() {
+export function ScrollMorphNavbar({ signupUrl }: { signupUrl: string | null }) {
   const reducedMotion = usePrefersReducedMotion();
   const { copy, locale, switchLocale } = useLocale();
   const otherLocale: Locale = locale === 'en' ? 'km' : 'en';
@@ -113,11 +115,11 @@ export function ScrollMorphNavbar() {
   const links = useMemo<NavLink[]>(
     () => [
       {
-        key: 'about',
-        label: copy.nav.models,
-        alternateLabel: COPY[otherLocale].nav.models,
-        href: '#about',
-        sectionId: 'about',
+        key: 'how',
+        label: copy.nav.howItWorks,
+        alternateLabel: COPY[otherLocale].nav.howItWorks,
+        href: '#request-path',
+        sectionId: 'request-path',
       },
       {
         key: 'apis',
@@ -127,14 +129,36 @@ export function ScrollMorphNavbar() {
         sectionId: 'apis',
       },
       {
+        key: 'faq',
+        label: copy.nav.faq,
+        alternateLabel: COPY[otherLocale].nav.faq,
+        href: '#faq',
+        sectionId: 'faq',
+      },
+      {
         key: 'locale',
         label: COPY[otherLocale].localeLabel,
         alternateLabel: copy.localeLabel,
         href: localeHref,
         locale: otherLocale,
       },
+      signupUrl
+        ? {
+            key: 'cta',
+            label: copy.nav.getStarted,
+            alternateLabel: COPY[otherLocale].nav.getStarted,
+            href: signupUrl,
+            isCta: true,
+          }
+        : {
+            key: 'cta',
+            label: copy.earlyAccess.submitButton,
+            alternateLabel: COPY[otherLocale].earlyAccess.submitButton,
+            href: '#early-access',
+            isCta: true,
+          },
     ],
-    [copy, localeHref, otherLocale],
+    [copy, localeHref, otherLocale, signupUrl],
   );
   const linksKey = useMemo(
     () => links.map((link) => `${link.key}|${link.label}|${link.href}`).join(','),
@@ -409,7 +433,8 @@ export function ScrollMorphNavbar() {
   const topH = narrow ? 76 : NAV_HEIGHT;
   const shellW = rootW > 0 ? pageShellWidth(rootW) : 0;
   const shellX = (rootW - shellW) / 2;
-  const headerPad = narrow ? 12 : 24;
+  // The same inset as the sections below, so the logo lines up with their text.
+  const headerPad = narrow ? 18 : 32;
   const topGap = narrow
     ? Math.min(18, Math.max(10, (rootW * 3) / 100))
     : Math.min(36, Math.max(18, (rootW * 3) / 100));
@@ -501,7 +526,10 @@ export function ScrollMorphNavbar() {
           .reduce((sum, width) => sum + width + 2, 0)
       : 0;
   const indicatorVisible =
-    highlightedIndex >= 0 && !linksHidden && indicatorWidth > 0;
+    highlightedIndex >= 0 &&
+    !links[highlightedIndex]?.isCta &&
+    !linksHidden &&
+    indicatorWidth > 0;
 
   // ---- Handlers ------------------------------------------------------------
   const handleLinkClick = (
@@ -606,7 +634,7 @@ export function ScrollMorphNavbar() {
               return (
                 <a
                   key={link.key}
-                  className={`smn-link${isHighlighted ? ' is-highlighted' : ''}`}
+                  className={`smn-link${isHighlighted ? ' is-highlighted' : ''}${link.isCta ? ' is-cta' : ''}`}
                   href={link.href}
                   lang={link.locale}
                   hrefLang={link.locale}
@@ -669,7 +697,7 @@ export function ScrollMorphNavbar() {
                 return (
                   <a
                     key={link.key}
-                    className="smn-menu-item"
+                    className={`smn-menu-item${link.isCta ? ' is-cta' : ''}`}
                     href={link.href}
                     lang={link.locale}
                     hrefLang={link.locale}

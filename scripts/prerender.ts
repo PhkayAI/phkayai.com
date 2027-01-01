@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { generateOgImages } from './og';
-import { COPY, SITE_META } from '../src/lib/i18n';
+import { COPY, SITE_META, contentSections } from '../src/lib/i18n';
 import { PAGES, SITE_URL, absoluteUrl, getPageMeta, pathFor, type PageRoute } from '../src/lib/seo';
 import { LEGAL_DOCS, LEGAL_STATUS } from '../src/legal/legal';
 import { legalPath, renderLegalPage } from '../src/legal/render';
@@ -30,6 +30,7 @@ function headBlock(route: PageRoute): string {
   return [
     `<title>${esc(m.title)}</title>`,
     `<meta name="color-scheme" content="dark" />`,
+    `<meta name="theme-color" content="#191919" />`,
     ...fontPreloads(route),
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
@@ -58,17 +59,15 @@ function headBlock(route: PageRoute): string {
 }
 
 function sectionsHtml(copy: (typeof COPY)['en']): string {
-  const sections = copy.content.sections
+  const sections = contentSections(copy)
     .map(
       (sec) =>
         `<section id="${sec.id}"><h2>${esc(sec.title)}</h2>${sec.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}${
-          sec.items
-            ? `<dl>${sec.items.map((i) => `<dt>${esc(i.title)}</dt><dd>${esc(i.body)}</dd>`).join('')}</dl>`
-            : ''
+          `<dl>${sec.items.map((i) => `<dt>${esc(i.title)}</dt><dd>${esc(i.body)}</dd>`).join('')}</dl>`
         }</section>`,
     )
     .join('\n');
-  const faq = `<section id="faq"><h2>${esc(copy.seo.faqTitle)}</h2>${copy.usage.faqs
+  const faq = `<section id="faq"><h2>${esc(copy.usage.faqTitle)}</h2>${copy.usage.faqs
     .map((f) => `<details open><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`)
     .join('')}</section>`;
   return `${sections}\n${faq}`;
@@ -79,13 +78,13 @@ function bodyBlock(route: PageRoute): string {
   const copy = COPY[route.locale];
   const home = pathFor(route.locale, 'home');
   const other = route.locale === 'en' ? 'km' : 'en';
-  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(copy.brand)}</a> <a href="${home}#about">${esc(copy.nav.models)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
+  const nav = `<nav aria-label="${esc(copy.nav.mainNavAria)}"><a href="${home}">${esc(copy.brand)}</a> <a href="${home}#request-path">${esc(copy.nav.howItWorks)}</a> <a href="${home}#apis">${esc(copy.nav.api)}</a> <a href="${pathFor(other, route.id)}" hreflang="${other}" lang="${other}">${esc(COPY[other].localeLabel)}</a></nav>`;
 
   const sectionLinks = [
-    `<a href="${home}#request-path">${esc(copy.footer.requestPath)}</a>`,
-    `<a href="${home}#apis">${esc(copy.footer.apiDocs)}</a>`,
+    `<a href="${home}#request-path">${esc(copy.footer.howItWorks)}</a>`,
+    `<a href="${home}#apis">${esc(copy.footer.apiFormats)}</a>`,
     `<a href="${home}#usage">${esc(copy.footer.usageAndData)}</a>`,
-    `<a href="${home}#faq">${esc(copy.footer.commonQuestions)}</a>`,
+    `<a href="${home}#faq">${esc(copy.footer.faq)}</a>`,
   ].join(' ');
   const legalLinks = [
     `<a href="/terms/">${esc(copy.footer.terms)}</a>`,
@@ -98,7 +97,7 @@ function bodyBlock(route: PageRoute): string {
   const main = `<main>
 <h1>${esc(hero.headlineLine1)} ${esc(hero.headlinePrefix)}${esc(hero.headlineAccent)}</h1>
 <p>${esc(hero.description)}</p>
-<p><a href="${home}#apis">${esc(hero.readApiDocs)}</a></p>
+<p><a href="${home}#apis">${esc(hero.viewApi)}</a></p>
 ${sectionsHtml(copy)}
 </main>`;
   return `<div id="seo-static" style="max-width:720px;margin:0 auto;padding:24px;line-height:1.6"><header>${nav}</header>${main}${footer}</div>`;
@@ -157,13 +156,10 @@ ${LEGAL_STATUS === 'published' ? LEGAL_DOCS.map((doc) => `- [${doc.title}](${abs
 
 function llmsFull(): string {
   const en = COPY.en;
-  const sections = en.content.sections
+  const sections = contentSections(en)
     .map((section) => {
-      const paragraphs = section.paragraphs.join('\n\n');
-      const items = section.items
-        ? `\n\n${section.items.map((item) => `- ${item.title}: ${item.body}`).join('\n')}`
-        : '';
-      return `## ${section.title}\n${paragraphs}${items}`;
+      const items = section.items.map((item) => `- ${item.title}: ${item.body}`).join('\n');
+      return [`## ${section.title}`, ...section.paragraphs, items].join('\n\n');
     })
     .join('\n\n');
   const faq = en.usage.faqs.map((f) => `### ${f.question}\n${f.answer}`).join('\n\n');
@@ -176,7 +172,7 @@ ${en.hero.description}
 
 ${sections}
 
-## ${en.seo.faqTitle}
+## ${en.usage.faqTitle}
 
 ${faq}
 

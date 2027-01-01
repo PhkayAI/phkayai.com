@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
+import { PHKAY_RAY, PHKAY_RAY_OPPOSITE } from '../src/components/ProviderIcons';
 import { COPY, SITE_META } from '../src/lib/i18n';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -13,10 +14,10 @@ const fonts = [
   { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff2'), weight: 500 as const, style: 'normal' as const },
 ];
 
-const INK = '#21182C';
+const INK = '#191919';
 const CREAM = '#F5F1EA';
 const ORANGE = '#FF925C';
-const PINK = '#F2B6CD';
+const PETAL = '#ffb996';
 
 // satori takes a React-element-like object tree; avoids needing JSX in a script.
 type Node = { type: string; props: Record<string, unknown> };
@@ -28,9 +29,9 @@ const h = (type: string, props: Record<string, unknown>, ...children: unknown[])
 function star(size: number): Node {
   return h(
     'svg',
-    { width: size, height: size, viewBox: '0 0 100 100' },
-    h('path', { d: 'M51 9C53 35 65 47 91 49L46.5 46.5Z', fill: ORANGE }),
-    h('path', { d: 'M49 91C47 65 35 53 9 51L53.5 53.5Z', fill: PINK }),
+    { width: size, height: size, viewBox: '0 0 105.125 106.969' },
+    h('path', { d: PHKAY_RAY, fill: ORANGE }),
+    h('path', { d: PHKAY_RAY_OPPOSITE, fill: PETAL }),
   );
 }
 
@@ -47,7 +48,7 @@ const en = COPY.en;
 const cards: Card[] = [
   {
     file: 'home',
-    kicker: 'AI GATEWAY / AGENT PLATFORM',
+    kicker: 'AI Gateway & Agent Platform',
     line1: en.hero.headlineLine1,
     line2: `${en.hero.headlinePrefix}${en.hero.headlineAccent}`,
     sub: en.seo.homeDescription,
@@ -72,12 +73,12 @@ function tree(card: Card): Node {
         star(56),
         h('div', { style: { marginLeft: 16, fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 40, letterSpacing: -1 } }, SITE_META.brand),
       ),
-      h('div', { style: { fontSize: 24, color: PINK } }, SITE_META.domain),
+      h('div', { style: { fontSize: 24, color: PETAL } }, SITE_META.domain),
     ),
     h(
       'div',
       { style: { display: 'flex', flexDirection: 'column' } },
-      h('div', { style: { fontSize: 26, color: ORANGE, letterSpacing: 3, textTransform: 'uppercase' } }, card.kicker),
+      h('div', { style: { fontSize: 26, color: ORANGE, letterSpacing: 0 } }, card.kicker),
       h(
         'div',
         { style: { display: 'flex', flexDirection: 'column', marginTop: 20, fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 92, lineHeight: 1.02, letterSpacing: -3 } },
