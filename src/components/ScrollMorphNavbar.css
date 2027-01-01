@@ -1,0 +1,671 @@
+﻿/* ==========================================================================
+   Scroll Morph Navbar
+   - Before scrolling: the Phkay header (brand left, Models / API / language /
+     auth action right, blurred backdrop, no bottom rule).
+   - After scrolling past the offset: the header folds/zooms into the floating
+     glass pill from the Framer "Scroll Morph Navbar" component, matching its
+     geometry, spring hover indicator, scrollspy and mobile menu.
+   ========================================================================== */
+
+.smn-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex: none;
+  width: 100%;
+  height: auto;
+}
+
+.smn-root {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  pointer-events: none;
+}
+
+.smn-root a,
+.smn-root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.smn-root a:focus,
+.smn-root button:focus {
+  outline: none;
+}
+
+.smn-root a:focus-visible,
+.smn-root button:focus-visible {
+  outline: 2px solid #f5f1ea;
+  outline-offset: 2px;
+}
+
+/* Original header chrome (before scrolling), aligned to the page body width. */
+.smn-top-shell {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 80%;
+  box-sizing: border-box;
+  border-inline: 1px solid var(--border);
+  background: rgb(25 25 25 / 18%);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  backdrop-filter: blur(28px) saturate(1.4);
+  transform: translateX(-50%);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+@media (width <= 1024px) {
+  .smn-top-shell {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (width <= 680px) {
+  .smn-top-shell {
+    width: min(100% - 36px, 520px);
+  }
+}
+
+.smn-nav {
+  position: absolute;
+  inset: 0;
+}
+
+/* Morphing backdrop: bordered header frame at top -> floating glass pill */
+.smn-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, width, height, border-radius;
+}
+
+.smn-root.is-morphed .smn-pill {
+  pointer-events: auto;
+}
+
+.smn-pill-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  will-change: opacity;
+}
+
+.smn-pill-glass {
+  background: rgba(25, 25, 25, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0px 1px 2px rgba(0, 0, 0, 0.05),
+    0px 12px 32px -8px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1px rgba(245, 241, 234, 0.1);
+}
+
+/* Row pieces */
+.smn-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+/* 0.62s tween, cubic-bezier(0.45, 0, 0.15, 1) ΓÇö component default. */
+.smn-root.is-animated .smn-morph {
+  transition:
+    transform 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    width 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    height 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    border-radius 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    opacity 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    gap 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+.smn-root.is-animated .smn-top-shell {
+  transition: opacity 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* Logo */
+.smn-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  color: #f5f1ea;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.smn-root.is-animated .smn-logo {
+  transition: gap 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+.smn-logo-mark {
+  display: block;
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.smn-root.is-animated .smn-logo-mark {
+  transition:
+    width 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    height 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+.smn-logo-text {
+  margin: 0;
+  color: #f5f1ea;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2em;
+  white-space: nowrap;
+}
+
+.smn-root.is-animated .smn-logo-text {
+  transition:
+    font-size 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    font-weight 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    letter-spacing 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* Original brand look before scrolling */
+.smn-root:not(.is-morphed) .smn-logo {
+  gap: 11px;
+}
+
+.smn-root:not(.is-morphed) .smn-logo-mark {
+  width: 30px;
+  height: 30px;
+}
+
+.smn-root:not(.is-morphed) .smn-logo-text {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.smn-root.is-narrow:not(.is-morphed) .smn-logo {
+  gap: 8px;
+}
+
+.smn-root.is-narrow:not(.is-morphed) .smn-logo-mark {
+  width: 26px;
+  height: 26px;
+}
+
+.smn-root.is-narrow:not(.is-morphed) .smn-logo-text {
+  font-size: 17px;
+}
+
+/* Links */
+.smn-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.smn-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  flex: none;
+  width: var(--smn-top-w);
+  padding: 0 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.smn-root.is-animated .smn-link {
+  transition:
+    width 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    padding 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    border-radius 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+.smn-root.is-morphed .smn-link {
+  width: var(--smn-compact-w);
+}
+
+/* Framer-style sliding pill highlight: shared indicator behind links and
+   full label opacity for the hovered or active-section link only. */
+.smn-link-indicator {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(245, 241, 234, 0.09);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, opacity;
+}
+
+.smn-root.is-animated .smn-link-indicator {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+}
+
+.smn-link-label {
+  position: relative;
+  margin: 0;
+  color: #f5f1ea;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2em;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.smn-root.is-animated .smn-link-label {
+  transition:
+    opacity 140ms ease,
+    font-size 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    font-weight 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    letter-spacing 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+.smn-link.is-highlighted .smn-link-label {
+  opacity: 1;
+}
+
+/* Original nav link typography before scrolling */
+.smn-root:not(.is-morphed) .smn-link-label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.6;
+}
+
+/* CTA pill */
+.smn-cta-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.smn-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 21px;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: #ff925c;
+  color: #09090b;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.smn-root.is-animated .smn-cta {
+  transition:
+    transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    width 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    height 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    padding 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    border-radius 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    background-color 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    color 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    border-color 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    font-size 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    letter-spacing 620ms cubic-bezier(0.45, 0, 0.15, 1),
+    line-height 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* Original header CTA look before scrolling (matches LandingAuthButton outline). */
+.smn-root:not(.is-morphed) .smn-cta {
+  height: 32px;
+  padding: 0 16px;
+  border-color: var(--ember);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 20px;
+}
+
+.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):active {
+  transform: translateY(1px);
+}
+
+.smn-cta-wrap .smn-cta {
+  width: var(--smn-top-cta-w);
+}
+.smn-root.is-morphed .smn-cta-wrap .smn-cta {
+  width: var(--smn-compact-cta-w);
+}
+
+.smn-cta.smn-cta-full {
+  width: 100%;
+  height: 48px;
+}
+
+.smn-cta.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.smn-cta-glow {
+  position: absolute;
+  inset: 0;
+  background: #09090b;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.smn-root.is-morphed .smn-cta:not(.is-disabled):hover .smn-cta-glow {
+  opacity: 0.14;
+}
+
+.smn-root.is-morphed .smn-cta:not(.is-disabled):active .smn-cta-glow {
+  opacity: 0.22;
+}
+
+.smn-cta-label {
+  position: relative;
+}
+
+/* Top-state hover layers */
+.smn-root:not(.is-morphed) .smn-cta-glow {
+  background: #9a4524;
+}
+
+.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):hover .smn-cta-glow {
+  opacity: 1;
+}
+
+.smn-root:not(.is-morphed) .smn-cta-label {
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):hover .smn-cta-label {
+  color: #fff;
+}
+
+/* Mobile hamburger */
+.smn-burger-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.smn-burger {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #ff925c;
+  cursor: pointer;
+}
+
+.smn-burger-line {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 2px;
+  background: #09090b;
+}
+
+.smn-burger-line-first {
+  transform: translateY(-3.5px);
+}
+
+.smn-burger-line-second {
+  transform: translateY(3.5px);
+}
+
+.smn-burger-line-first.is-open {
+  transform: translateY(0) rotate(45deg);
+}
+
+.smn-burger-line-second.is-open {
+  transform: translateY(0) rotate(-45deg);
+}
+
+.smn-root:not(.is-reduced) .smn-burger-line {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hidden pieces on the compact mobile pill */
+.smn-links.is-hidden,
+.smn-cta-wrap.is-hidden,
+.smn-burger-wrap.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Top-bar links/CTA fade out quickly on mobile while the pill keeps morphing. */
+.smn-root.is-animated .smn-morph.is-hidden {
+  transition:
+    opacity 200ms ease,
+    transform 620ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* Mobile dropdown panel */
+.smn-menu {
+  position: absolute;
+  top: 92px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid rgba(245, 241, 234, 0.1);
+  border-radius: 28px;
+  background: rgba(25, 25, 25, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0px 1px 2px rgba(0, 0, 0, 0.05),
+    0px 12px 32px -8px rgba(0, 0, 0, 0.16);
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: auto;
+}
+
+.smn-root:not(.is-reduced) .smn-menu {
+  transition:
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smn-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.smn-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 16px;
+  color: #f5f1ea;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.12s ease;
+}
+
+@media (hover: hover) {
+  .smn-menu-item:hover {
+    background-color: rgba(245, 241, 234, 0.09);
+  }
+}
+
+.smn-menu-item:active,
+.smn-menu-item[aria-current] {
+  background-color: rgba(245, 241, 234, 0.09);
+}
+
+.smn-menu-cta {
+  display: flex;
+  padding: 6px 0 0;
+}
+
+.smn-root:not(.is-reduced) .smn-menu-item,
+.smn-root:not(.is-reduced) .smn-menu-cta {
+  animation: smn-menu-item-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(50ms + var(--smn-item-index, 0) * 40ms);
+}
+
+@keyframes smn-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hidden measurement row */
+.smn-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.smn-measure > span {
+  display: inline-grid;
+  white-space: nowrap;
+}
+
+.smn-measure > span > span {
+  grid-area: 1 / 1;
+}
+
+.smn-measure-brand-top {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.smn-root.is-narrow .smn-measure-brand-top {
+  font-size: 17px;
+}
+
+.smn-measure-brand-compact {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.smn-measure-link-top {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.smn-measure-link-compact {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.smn-measure-cta-top {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.smn-measure-cta-compact {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Reduced motion: same duration-0 behavior as the Framer component. */
+.smn-root.is-reduced .smn-link-label,
+.smn-root.is-reduced .smn-link-indicator,
+.smn-root.is-reduced .smn-link,
+.smn-root.is-reduced .smn-cta,
+.smn-root.is-reduced .smn-cta-glow,
+.smn-root.is-reduced .smn-cta-label,
+.smn-root.is-reduced .smn-logo,
+.smn-root.is-reduced .smn-logo-mark,
+.smn-root.is-reduced .smn-logo-text,
+.smn-root.is-reduced .smn-menu-item {
+  transition: none;
+}

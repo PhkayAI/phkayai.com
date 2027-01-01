@@ -1,6 +1,9 @@
+import { formatCompactNumber, TOP_MODELS, type TopModelFilter } from './topModels';
+
 export type Locale = 'en' | 'km';
 
 interface UsageCardCopy {
+  /** The newline separates the two display lines in each language. */
   title: string;
   highlight: string;
   body: string;
@@ -20,8 +23,15 @@ interface ContentSectionCopy {
 }
 
 export interface SiteCopy {
+  brand: string;
   localeLabel: string;
   switchLanguageAria: string;
+  notification: {
+    ariaLabel: string;
+    message: string;
+    validUntil: string;
+    signup: string;
+  };
   nav: {
     homeAria: string;
     mainNavAria: string;
@@ -30,6 +40,8 @@ export interface SiteCopy {
     signIn: string;
     getStarted: string;
     comingSoon: string;
+    openMenu: string;
+    closeMenu: string;
   };
   hero: {
     headlineLine1: string;
@@ -41,8 +53,9 @@ export interface SiteCopy {
   };
   agentic: {
     sectionAria: string;
-    titleLines: readonly string[];
-    accentWords: readonly string[];
+    titleLine1: string;
+    titlePrefix: string;
+    titleAccent: string;
     rows: {
       models: { title: string; body: string };
       guards: { title: string; body: string };
@@ -60,6 +73,14 @@ export interface SiteCopy {
       detail: string;
     }[];
     runs: Record<string, { name: string; status: string }>;
+  };
+  topModels: {
+    title: string;
+    subtitles: Record<TopModelFilter, string>;
+    chartAria: Record<TopModelFilter, string>;
+    filterAria: string;
+    filters: Record<TopModelFilter, string>;
+    swipeHint: string;
   };
   modelMap: {
     boardAria: string;
@@ -193,8 +214,15 @@ export const SITE_META = {
 
 export const COPY: Record<Locale, SiteCopy> = {
   en: {
-    localeLabel: 'EN',
+    brand: SITE_META.brand,
+    localeLabel: 'អង់គ្លេស',
     switchLanguageAria: 'Switch language to Khmer',
+    notification: {
+      ariaLabel: 'Site announcement',
+      message: 'New register 2$ credit',
+      validUntil: 'Valid until Jan 31',
+      signup: 'Sign up',
+    },
     nav: {
       homeAria: 'Phkay home',
       mainNavAria: 'Main navigation',
@@ -203,6 +231,8 @@ export const COPY: Record<Locale, SiteCopy> = {
       signIn: 'Sign in',
       getStarted: 'Get started',
       comingSoon: 'Coming Soon',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
     },
     hero: {
       headlineLine1: 'One API.',
@@ -215,8 +245,9 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     agentic: {
       sectionAria: 'Agentic platform details',
-      titleLines: ['One agentic', 'platform on one', 'clean gateway.'],
-      accentWords: ['agentic', 'platform', 'gateway'],
+      titleLine1: 'One agentic platform',
+      titlePrefix: 'on one ',
+      titleAccent: 'clean gateway.',
       rows: {
         models: {
           title: 'One gateway for multi-model agents',
@@ -268,6 +299,26 @@ export const COPY: Record<Locale, SiteCopy> = {
         'privacy-check': { name: 'Privacy check', status: 'Done' },
         'search-rerank': { name: 'Search rerank', status: 'Running' },
       },
+    },
+    topModels: {
+      title: 'The models teams reach for most.',
+      subtitles: {
+        model: 'The 20 most-used models on Phkay, ranked by share of routed requests.',
+        health: 'The 20 most-used models on Phkay, ranked by healthy request rate.',
+        costSaved: 'The 20 most-used models on Phkay, ranked by estimated cost saved.',
+      },
+      chartAria: {
+        model: 'Top 20 models by share of routed requests',
+        health: 'Top 20 models by healthy request rate',
+        costSaved: 'Top 20 models by estimated cost saved',
+      },
+      filterAria: 'Choose top models metric',
+      filters: {
+        model: 'Model',
+        health: 'Health',
+        costSaved: 'Cost Saved',
+      },
+      swipeHint: 'Swipe to explore all 20 models',
     },
     modelMap: {
       boardAria: 'Agent routes',
@@ -386,22 +437,22 @@ export const COPY: Record<Locale, SiteCopy> = {
         'See how access, provider billing and request records work before you connect.',
       cards: [
         {
-          title: 'Limits apply before dispatch',
+          title: 'Limits apply\nbefore dispatch',
           highlight: 'before',
           body: 'Set budgets, request and token rates, concurrency, and model allowlists at the levels your workspace needs.',
         },
         {
-          title: 'One account for every provider',
+          title: 'One account for\nevery provider',
           highlight: 'every provider',
           body: 'Phkay connects to every provider through its own accounts, so you need no provider keys. Requests use your workspace credits; provider terms still apply.',
         },
         {
-          title: 'Zero Data Retention for request content',
+          title: 'Zero Data Retention\nfor request content',
           highlight: 'Zero Data Retention',
           body: 'Phkay never writes prompts, answers, files or debug bodies to disk. Records keep only metadata such as model, status, latency, tokens and cost. Raw metadata expires after 30 days.',
         },
         {
-          title: 'Each attempt is accounted for',
+          title: 'Each attempt is\naccounted for',
           highlight: 'attempt',
           body: 'Phkay checks each request and places a hold before dispatch, then settles from valid provider-reported usage.',
         },
@@ -409,17 +460,34 @@ export const COPY: Record<Locale, SiteCopy> = {
       faqAria: 'Common questions',
       faqs: [
         {
-          id: 'convert',
-          question: 'Does Phkay convert between API formats?',
+          id: 'what-is-phkay',
+          question: 'What is Phkay?',
           answer:
-            'No. Each request uses its selected native lane and format.',
+            'Phkay is an AI gateway and agent platform. It lets developers and businesses reach leading AI models through one reliable API, with smart routing, automatic failover and transparent budget control.',
         },
         {
-          id: 'prompt-privacy',
-          question:
-            'With Zero Data Retention, does the provider still receive my prompt?',
+          id: 'name-meaning',
+          question: 'What does the name Phkay mean?',
           answer:
-            'Yes, the provider that serves the request receives it. Phkay stores no request content, and the Privacy Policy lists how long each provider keeps it.',
+            'Phkay (ផ្កាយ) is the Khmer word for star. The logo is a star made of two paths, reflecting both our Cambodian heritage and how Phkay routes each AI request.',
+        },
+        {
+          id: 'how-routing-works',
+          question: 'How does Phkay route AI requests?',
+          answer:
+            'Phkay can route each request for balanced cost and quality, for the lowest latency, or with automatic failover to healthy backup providers so critical AI agents stay online.',
+        },
+        {
+          id: 'who-is-phkay-for',
+          question: 'Who is Phkay for?',
+          answer:
+            'Product teams, developers and technology businesses that want to adopt leading AI models without vendor lock-in, from prototype to enterprise scale.',
+        },
+        {
+          id: 'early-access',
+          question: 'How do I get early access to Phkay?',
+          answer:
+            'Enter your work email in the early access form on phkayai.com. For partnerships or investor introductions, write to hi@phkayai.com.',
         },
       ],
     },
@@ -482,6 +550,17 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'Reserve the estimated cost of the request.',
             },
           ],
+        },
+        {
+          id: 'top-models',
+          title: 'The models teams reach for most.',
+          paragraphs: [
+            'The most-used models routed through Phkay over the last 30 days, ranked by share of requests.',
+          ],
+          items: TOP_MODELS.map((model) => ({
+            title: model.name,
+            body: `${model.providerName} · ${model.share.toFixed(1)}% share · ${formatCompactNumber(model.requests)} requests`,
+          })),
         },
         {
           id: 'about',
@@ -561,38 +640,48 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
   },
   km: {
-    localeLabel: 'ខ្មែរ',
+    brand: SITE_META.brand,
+    localeLabel: 'KH',
     switchLanguageAria: 'ប្តូរភាសាទៅជាភាសាអង់គ្លេស',
+    notification: {
+      ariaLabel: 'សេចក្តីជូនដំណឹងនៅលើគេហទំព័រ',
+      message: 'ចុះឈ្មោះថ្មី ទទួលបាន 2$ credit',
+      validUntil: 'មានសុពលភាពដល់ 31 មករា',
+      signup: 'ចុះឈ្មោះ',
+    },
     nav: {
       homeAria: 'ទំព័រដើម Phkay',
       mainNavAria: 'ម៉ឺនុយចម្បង',
-      models: 'ម៉ូដែល',
-      api: 'API',
+      models: 'ម៉ូឌែល',
+      api: 'សោ',
       signIn: 'ចូលប្រើ',
       getStarted: 'ចាប់ផ្តើម',
-      comingSoon: 'នឹងមកដល់ឆាប់ៗ',
+      comingSoon: 'មកដល់ឆាប់ៗនេះ',
+      openMenu: 'បើកម៉ឺនុយ',
+      closeMenu: 'បិទម៉ឺនុយ',
     },
     hero: {
-      headlineLine1: 'API តែមួយ',
-      headlinePrefix: 'វិធីច្រើនទៀត ',
-      headlineAccent: 'ដើម្បីបង្កើត',
+      headlineLine1: 'វិធីបង្កើតជាច្រើន',
+      headlinePrefix: 'នៅលើ',
+      headlineAccent: 'កូនសោតែមួយ',
       description:
-        'Phkay ភ្ជាប់ក្រុមការងារ និងផលិតផលទៅម៉ូដែល AI ឈានមុខតាមរយៈវេទិកាតែមួយដ៏គួរឱ្យទុកចិត្ត—បង្កើនល្បឿន សន្សំថ្លៃដើម និងធានាស្ថិរភាពពេលអាជីវកម្មរីកចម្រើន។',
-      readApiDocs: 'អានឯកសារ API',
-      providersAria: 'អ្នកផ្តល់សេវា AI លេចធ្លោ',
+        'Phkay នាំយកក្រុម និងផលិតផលទៅកាន់ម៉ូឌែល បញ្ញាសប្បនិម្មិត ឈានមុខតាមរយៈវេទិកា ដែលគួរឱ្យទុកចិត្ត​ រហ័ស សន្សំការចំណាយ និងធានាស្ថិរភាពនៃភាពរីកចម្រើនរបស់អាជីវកម្ម។',
+      readApiDocs: 'អានឯកសារ កូនសោ',
+      providersAria: 'អ្នកផ្តល់សេវា បញ្ញាសប្បនិម្មិត ដ៏លេចធ្លោ',
     },
     agentic: {
       sectionAria: 'ព័ត៌មានលម្អិតវេទិកា Agentic',
-      titleLines: ['វេទិកា Agentic', 'តែមួយ លើច្រក', 'ចូលស្អាត។'],
-      accentWords: ['Agentic', 'តែមួយ', 'ស្អាត'],
+      titleLine1: 'វេទិកា Agentic តែមួយ',
+      titlePrefix: 'លើ',
+      titleAccent: 'ច្រកច្បាស់លាស់។',
       rows: {
         models: {
-          title: 'ច្រកចូលតែមួយសម្រាប់ភ្នាក់ងារ multi-model',
-          body: 'ជ្រើសរើសតួនាទីភ្នាក់ងារ ដើម្បីមើលថាម៉ូដែលណាដោះស្រាយការងារ និងរបៀបដែល Phkay បញ្ជូនវាតាមច្រកចូលតែមួយ។',
+          title: 'ម៉ូឌែលជាច្រើននៅក្នុងច្រកចូលតែមួយ',
+          body: 'ជ្រើសរើសតួនាទីភ្នាក់ងារ ដើម្បីមើលថាម៉ូឌែលណាដោះស្រាយការងារ និងរបៀបដែល Phkay បញ្ជូនវាតាមច្រកចូលតែមួយ។',
         },
         guards: {
-          title: 'អនុវត្តកំណត់ចំណាយ និងវិសាលភាពមុនពេលដំណើរការ',
-          body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាសំណើណាដែល Phkay ទប់ស្កាត់មុនពេលហៅម៉ូដែល។',
+          title: 'កំណត់ចំណាយ និងវិសាលភាពមុនពេលដំណើរការ',
+          body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាកិច្ចការណាដែល Phkay គួរទប់ស្កាត់មុនពេលហៅម៉ូឌែល។',
         },
         audit: {
           title: 'តាមដានរាល់ការហៅឧបករណ៍ ដោយមិនរក្សាទុកមាតិកា',
@@ -601,10 +690,10 @@ export const COPY: Record<Locale, SiteCopy> = {
       },
     },
     requestPath: {
-      title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
+      title: 'រាល់កិច្ចការដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
       description:
-        'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូដែល ដែនកំណត់អត្រា និងថវិកា មុនពេលបញ្ជូនសំណើទៅម៉ូដែលរបស់វា។',
-      boardAria: 'ទិដ្ឋភាពផ្លូវសំណើ',
+        'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូឌែល ដែនកំណត់អត្រាជោគជ័យ និងថវិកា មុនពេលបញ្ជូនកិច្ចការទៅម៉ូឌែលរបស់វា។',
+      boardAria: 'ទិដ្ឋភាពផ្លូវកិច្ចការ',
       checks: [
         {
           name: 'សិទ្ធិកូនសោ',
@@ -613,22 +702,22 @@ export const COPY: Record<Locale, SiteCopy> = {
           detail: 'ផ្ទៀងផ្ទាត់សិទ្ធិកូនសោក្នុងកន្លែងការងារ។',
         },
         {
-          name: 'ម៉ូដែលអនុញ្ញាត',
-          short: 'ម៉ូដែល',
+          name: 'ម៉ូឌែលអនុញ្ញាត',
+          short: 'ម៉ូឌែល',
           sub: 'បញ្ជីអនុញ្ញាតកូនសោ',
-          detail: 'ពិនិត្យម៉ូដែលធៀបនឹងបញ្ជីអនុញ្ញាតរបស់កូនសោ។',
+          detail: 'ពិនិត្យម៉ូឌែលធៀបនឹងបញ្ជីអនុញ្ញាតរបស់កូនសោ។',
         },
         {
           name: 'កំណត់ចំណាយ និងអត្រា',
           short: 'ដែនកំណត់អត្រា',
           sub: 'ថវិកា · RPM · TPM',
-          detail: 'ពិនិត្យដែនកំណត់សំណើ និងតូខឹន។',
+          detail: 'ពិនិត្យដែនកំណត់កិច្ចការ និងតូខឹន។',
         },
         {
           name: 'ពិនិត្យថវិកា',
           short: 'ថវិកា',
           sub: 'ការកក់ទុកមុនដំណើរការ',
-          detail: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃសំណើ។',
+          detail: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃកិច្ចការ។',
         },
       ],
       runs: {
@@ -646,33 +735,53 @@ export const COPY: Record<Locale, SiteCopy> = {
         },
       },
     },
+    topModels: {
+      title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
+      subtitles: {
+        model: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមចំណែកកិច្ចការ។',
+        health: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមអត្រាជោគជ័យ។',
+        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមការសន្សំថ្លៃ។',
+      },
+      chartAria: {
+        model: 'ម៉ូឌែលកំពូលទាំង 20 តាមចំណែកកិច្ចការដែលបានបញ្ជូន',
+        health: 'ម៉ូឌែលកំពូលទាំង 20 តាមអត្រាកិច្ចការជោគជ័យ',
+        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 តាមការសន្សំថ្លៃប៉ាន់ស្មាន',
+      },
+      filterAria: 'ជ្រើសរើសម៉ែត្ររបស់ម៉ូឌែលកំពូល',
+      filters: {
+        model: 'ម៉ូឌែល',
+        health: 'ប្រសិទ្ធភាព',
+        costSaved: 'ការសន្សំថ្លៃ',
+      },
+      swipeHint: 'អូសដើម្បីមើលម៉ូឌែលទាំង 20',
+    },
     modelMap: {
       boardAria: 'ផ្លូវភ្នាក់ងារ',
       routes: {
         planner: {
-          name: 'អ្នករៀបចំផែនការ',
-          task: 'បំបែកសំណើជាជំហានៗ និងជ្រើសរើសសកម្មភាពបន្ទាប់។',
+          name: 'Planner',
+          task: 'Break the request into steps and choose the next action.',
         },
         router: {
-          name: 'ឧបករណ៍',
-          task: 'ជ្រើសរើសឧបករណ៍ដែលអាចប្រើបាន និងរៀបចំអាគុយម៉ង់របស់វា។',
+          name: 'Tools',
+          task: 'Choose an available tool and prepare its arguments.',
         },
         context: {
-          name: 'បរិបទ',
-          task: 'អានឃ្លាំងកូដ និងកំណត់ឯកសារពាក់ព័ន្ធ។',
+          name: 'Context',
+          task: 'Read the repository and identify relevant files.',
         },
         failover: {
-          name: 'បម្រុង',
-          task: 'ព្យាយាមសំណើឡើងវិញ នៅពេលម៉ូដែលចម្បងមិនអាចប្រើបាន។',
+          name: 'Failover',
+          task: 'Retry the request when the primary model is unavailable.',
         },
       },
     },
     preflight: {
       panelAria: 'កម្មវិធីក្លែងធ្វើមុនដំណើរការ',
       guards: {
-        allow: 'បញ្ជីម៉ូដែលអនុញ្ញាត',
+        allow: 'បញ្ជីម៉ូឌែលអនុញ្ញាត',
         cap: 'កំណត់ចំណាយ $1.00',
-        sandbox: 'ប្រអប់ខ្សាច់ឧបករណ៍',
+        sandbox: 'ឧបករណ៍ Sandbox',
         logs: 'Zero Data Retention',
       },
       estimatedHold: 'ការកក់ទុកប៉ាន់ស្មាន',
@@ -683,21 +792,21 @@ export const COPY: Record<Locale, SiteCopy> = {
         clearedTitle: 'ឆ្លងការត្រួតពិនិត្យមុនដំណើរការ',
         blockedTitle: 'ត្រូវបានទប់ស្កាត់មុនដំណើរការ',
         researchWithCap:
-          'ការកក់ $0.31 សមនឹងកំណត់ $1.00 ក្នុងមួយដំណើរការ — ការពិនិត្យប្រអប់ខ្សាច់ និងបញ្ជីអនុញ្ញាតបានជាប់។',
+          'ការកក់ $0.31 សមនឹងកំណត់ $1.00 ក្នុងមួយដំណើរការ — ការពិនិត្យSandbox និងបញ្ជីអនុញ្ញាតបានជាប់។',
         researchNoCap:
-          'គ្មានកំណត់ចំណាយ — ការកក់ $0.31 ត្រូវបានអនុវត្ត ជាមួយការពិនិត្យប្រអប់ខ្សាច់ និងបញ្ជីអនុញ្ញាតដែលបានជាប់។',
+          'គ្មានកំណត់ចំណាយ — ការកក់ $0.31 ត្រូវបានអនុវត្ត ជាមួយការពិនិត្យSandbox និងបញ្ជីអនុញ្ញាតដែលបានជាប់។',
         unlistedBlocked: (model: string) =>
-          `${model} មិនមានក្នុងបញ្ជីម៉ូដែលអនុញ្ញាតរបស់កូនសោនេះទេ។`,
+          `${model} មិនមានក្នុងបញ្ជីម៉ូឌែលអនុញ្ញាតរបស់កូនសោនេះទេ។`,
         unlistedCleared:
-          'បញ្ជីម៉ូដែលអនុញ្ញាតត្រូវបានបិទ — ម៉ូដែលក្រៅបញ្ជីត្រូវបានបញ្ជូនដោយគ្មានការត្រួតពិនិត្យ។',
+          'បញ្ជីម៉ូឌែលអនុញ្ញាតត្រូវបានបិទ — ម៉ូឌែលក្រៅបញ្ជីត្រូវបានបញ្ជូនដោយគ្មានការត្រួតពិនិត្យ។',
         runawayBlocked:
           'ការកក់ប៉ាន់ស្មាន ($4.20) លើសពីកំណត់ថវិកា $1.00 ក្នុងមួយដំណើរការ។',
         runawayCleared:
           'កំណត់ចំណាយត្រូវបានបិទ — ការផ្ទុះ $4.20 ត្រូវបានទូទាត់ពីសមតុល្យកន្លែងការងារ។',
         toolBlocked:
-          'shell ដែលគ្មានវិសាលភាពមិនឆ្លងកាត់ប្រអប់ខ្សាច់ឧបករណ៍ដែលកំពុងដំណើរការទេ។',
+          'shell ដែលគ្មានវិសាលភាពមិនឆ្លងកាត់ឧបករណ៍ Sandbox ដែលកំពុងដំណើរការទេ។',
         toolCleared:
-          'ប្រអប់ខ្សាច់ឧបករណ៍ត្រូវបានបិទ — shell គ្មានវិសាលភាពដំណើរការដោយគ្មានការការពារ។',
+          'ឧបករណ៍ Sandbox ត្រូវបានបិទ — shell គ្មានវិសាលភាពដំណើរការដោយគ្មានការការពារ។',
         capLogged: 'បានកត់ត្រាការសម្រេចកំណត់ចំណាយ',
         decisionLogged: 'បានកត់ត្រាការសម្រេច',
         payloadDiscarded: 'មិនរក្សាទុកមាតិកា',
@@ -718,34 +827,34 @@ export const COPY: Record<Locale, SiteCopy> = {
         'step-03': { matchedFiles: 'បាន Index ឯកសារយោង 4' },
       },
       checks: {
-        apiKey: 'សោ API',
+        apiKey: 'សោ',
         budget: 'ថវិកា',
         accessScope: 'វិសាលភាពចូលប្រើ',
       },
       planActions: {
-        analyze: 'វិភាគសំណើ',
+        analyze: 'វិភាគកិច្ចការ',
         selectRepo: 'ជ្រើសរើសឃ្លាំងកូដ',
         prepare: 'រៀបចំ',
       },
-      readOnlySandbox: 'ប្រអប់ខ្សាច់អានបានតែប៉ុណ្ណោះ',
+      readOnlySandbox: 'Sandboxអានបានតែប៉ុណ្ណោះ',
       input: (count: number) => `បញ្ចូល ${count}`,
       output: (count: number) => `បង្ហាញ ${count}`,
       delivered: 'បានផ្តល់ចម្លើយ',
     },
     apiLanes: {
-      title: 'រក្សាទ្រង់ទ្រាយ API ដែលអ្នកប្រើ។',
+      title: 'រក្សាទ្រង់ទ្រាយ សោ ដែលអ្នកប្រើ។',
       description:
-        'Phkay ផ្តល់ផ្លូវ JSON និង SSE ដើម។ វាមិនបកប្រែពិធីការអ្នកផ្តល់សេវាមួយទៅជាមួយផ្សេងទៀតទេ។',
-      endpointsAria: 'ចំណុចបញ្ចប់ API ដែលគាំទ្រ',
+        'Phkay ផ្តល់ផ្លូវ JSON និង SSE ដើម។ វាមិនបកប្រែទម្រង់របស់អ្នកផ្តល់សេវាដើមទៅជាទម្រង់មួយផ្សេងទៀតទេ។',
+      endpointsAria: 'ចំណុចបញ្ចប់ សោ ដែលគាំទ្រ',
       copyAria: 'ចម្លងកូដ curl',
       copy: 'ចម្លង',
       copied: 'បានចម្លង',
       copyBlocked:
         'មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។ សូមជ្រើសរើសអត្ថបទដើម្បីចម្លង។',
-      note: 'ជំនួសតម្លៃឧទាហរណ៍ដោយ URL ច្រកចូលរបស់អ្នក កូនសោដែលបានចេញ និងម៉ូដែលដែលអាចប្រើបាន។ បញ្ជីម៉ូដែលត្រូវបានកំណត់តាមកូនសោ។',
+      note: 'ជំនួសតម្លៃឧទាហរណ៍ដោយ URL ច្រកចូលរបស់អ្នក កូនសោដែលបានចេញ និងម៉ូឌែលដែលអាចប្រើបាន។ បញ្ជីម៉ូឌែលត្រូវបានកំណត់តាមកូនសោ។',
       lanes: {
         chat: {
-          title: 'Chat ដែលស៊ីគ្នានឹង OpenAI',
+          title: 'Chat ដែលត្រូវគ្នានឹង OpenAI',
           subtitle: 'JSON និង server-sent events',
         },
         responses: {
@@ -761,58 +870,75 @@ export const COPY: Record<Locale, SiteCopy> = {
     usage: {
       title: 'គ្រប់គ្រងការប្រើប្រាស់, ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា',
       description:
-        'មើលពីរបៀបដែលការចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាសំណើដំណើរការ មុនពេលអ្នកភ្ជាប់។',
+        'មើលពីរបៀបចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាកិច្ចការដំណើរការ មុនពេលអ្នកភ្ជាប់។',
       cards: [
         {
-          title: 'ដែនកំណត់ត្រូវបានអនុវត្តមុនពេលបញ្ជូន',
+          title: 'ដែនកំណត់ត្រូវបាន\nអនុវត្តមុនពេលបញ្ជូន',
           highlight: 'មុនពេល',
-          body: 'កំណត់ថវិកា អត្រាសំណើ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូដែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
+          body: 'កំណត់ថវិកា អត្រាកិច្ចការ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូឌែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
         },
         {
-          title: 'គណនីតែមួយសម្រាប់អ្នកផ្តល់សេវាទាំងអស់',
+          title: 'គណនីតែមួយសម្រាប់\nអ្នកផ្តល់សេវាទាំងអស់',
           highlight: 'អ្នកផ្តល់សេវាទាំងអស់',
-          body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
+          body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ កិច្ចការប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
         },
         {
-          title: 'Zero Data Retention សម្រាប់មាតិកាសំណើ',
+          title: 'Zero Data Retention\nសម្រាប់មាតិកាកិច្ចការ',
           highlight: 'Zero Data Retention',
-          body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែទិន្នន័យមេតា ដូចជាម៉ូដែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
+          body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែ metadata ដូចជាម៉ូឌែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ Raw metadata ផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
         },
         {
-          title: 'រាល់ការព្យាយាមមានគណនេយ្យ',
-          highlight: 'ការព្យាយាម',
-          body: 'Phkay ពិនិត្យរាល់សំណើ និងកក់ទុកមុនពេលបញ្ជូន បន្ទាប់មកទូទាត់តាមការប្រើប្រាស់ដែលអ្នកផ្តល់សេវារាយការណ៍ដែលមានសុពលភាព។',
+          title: 'រាល់កិច្ចការទាំងអស់\nមានការគណនាទុកមុន',
+          highlight: 'គណនាទុកមុន',
+          body: 'Phkay ពិនិត្យរាល់កិច្ចការ និងកក់ទុកមុនពេលបញ្ជូន បន្ទាប់មកទូទាត់តាមការប្រើប្រាស់ដែលអ្នកផ្តល់សេវារាយការណ៍ដែលមានសុពលភាព។',
         },
       ],
       faqAria: 'សំណួរទូទៅ',
       faqs: [
         {
-          id: 'convert',
-          question: 'តើ Phkay បម្លែងរវាងទ្រង់ទ្រាយ API ទេ?',
+          id: 'what-is-phkay',
+          question: 'តើ Phkay ជាអ្វី?',
           answer:
-            'ទេ។ សំណើនីមួយៗប្រើផ្លូវ និងទ្រង់ទ្រាយដើមដែលបានជ្រើសរើសរបស់វា។',
+            'Phkay គឺជាច្រកចូល AI និងវេទិកា Agent ដែលអនុញ្ញាតឱ្យអ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មចូលប្រើម៉ូឌែល AI ឈានមុខគេតាមរយៈ API ដែលអាចទុកចិត្តបានតែមួយ ជាមួយការបញ្ជូនឆ្លាតវៃ ការប្តូរទៅអ្នកផ្តល់សេវាបម្រុងស្វ័យប្រវត្តិ និងការគ្រប់គ្រងថវិកាថ្លាតម្លាភាព។',
         },
         {
-          id: 'prompt-privacy',
-          question:
-            'ជាមួយ Zero Data Retention តើអ្នកផ្តល់សេវានៅតែទទួល prompt របស់ខ្ញុំឬទេ?',
+          id: 'name-meaning',
+          question: 'តើឈ្មោះ Phkay មានន័យដូចម្តេច?',
           answer:
-            'ទទួល។ អ្នកផ្តល់សេវាដែលដំណើរការសំណើទទួលវា។ Phkay មិនរក្សាទុកមាតិកាសំណើទេ ហើយគោលការណ៍ឯកជនភាពបង្ហាញថាអ្នកផ្តល់សេវានីមួយៗរក្សាទុកវារយៈពេលប៉ុន្មាន។',
+            'Phkay (ផ្កាយ) គឺជាពាក្យខ្មែរមានន័យថាផ្កាយ។ ឡូហ្គោគឺជាផ្កាយដែលបង្កើតឡើងពីផ្លូវពីរ ដែលឆ្លុះបញ្ចាំងទាំងមរតកកម្ពុជារបស់យើង និងរបៀបដែល Phkay បញ្ជូនរាល់កិច្ចការ AI។',
+        },
+        {
+          id: 'how-routing-works',
+          question: 'តើ Phkay បញ្ជូនកិច្ចការ AI យ៉ាងដូចម្តេច?',
+          answer:
+            'Phkay អាចបញ្ជូនកិច្ចការនីមួយៗដើម្បីមានតុល្យភាពថ្លៃដើម និងគុណភាព ដើម្បីភាពយឺតទាបបំផុត ឬជាមួយការប្តូរទៅអ្នកផ្តល់សេវាបម្រុងដែលមានសុខភាពល្អដោយស្វ័យប្រវត្តិ ដូច្នេះ Agent AI សំខាន់ៗនៅតែដំណើរការ។',
+        },
+        {
+          id: 'who-is-phkay-for',
+          question: 'តើ Phkay សម្រាប់នរណា?',
+          answer:
+            'ក្រុមផលិតផល អ្នកអភិវឌ្ឍន៍ និងអាជីវកម្មបច្ចេកវិទ្យាដែលចង់ប្រើម៉ូឌែល AI ឈានមុខគេដោយគ្មានការជាប់ចំណងអ្នកផ្តល់សេវា ចាប់ពីគម្រោងសាកល្បងរហូតដល់កម្រិតសហគ្រាស។',
+        },
+        {
+          id: 'early-access',
+          question: 'តើខ្ញុំអាចទទួលបានការចូលប្រើមុនសម្រាប់ Phkay យ៉ាងដូចម្តេច?',
+          answer:
+            'បញ្ចូលអ៊ីមែលការងាររបស់អ្នកក្នុងទម្រង់ចូលប្រើមុននៅលើ phkayai.com។ សម្រាប់ភាពជាដៃគូ ឬការណែនាំវិនិយោគិន សូមសរសេរមក hi@phkayai.com។',
         },
       ],
     },
     footer: {
-      closingTitle: 'ត្រៀមភ្ជាប់ម៉ូដែលដំបូងរបស់អ្នកហើយឬនៅ?',
+      closingTitle: 'ត្រៀមភ្ជាប់ម៉ូឌែលដំបូងរបស់អ្នកហើយឬនៅ?',
       navAria: 'ម៉ឺនុយចុងក្រោយ',
-      comingSoon: 'Phkay នឹងមានឆាប់ៗ។',
+      comingSoon: 'Phkay នឹងមកដល់ឆាប់ៗនេះ។',
       registerCopy:
         'បង្កើតគណនី រៀបចំកន្លែងការងារ បន្ទាប់មកចេញកូនសោដែលមានវិសាលភាព។',
       platform: 'វេទិកា',
       resources: 'ធនធាន',
-      models: 'ម៉ូដែល',
-      requestPath: 'ផ្លូវសំណើ',
+      models: 'ម៉ូឌែល',
+      requestPath: 'ផ្លូវកិច្ចការ',
       usageAndData: 'ការប្រើប្រាស់ និងទិន្នន័យ',
-      apiDocs: 'ឯកសារ API',
+      apiDocs: 'ឯកសារ សោ',
       commonQuestions: 'សំណួរទូទៅ',
       terms: 'លក្ខខណ្ឌ',
       privacy: 'ឯកជនភាព',
@@ -830,17 +956,17 @@ export const COPY: Record<Locale, SiteCopy> = {
       errorEmpty: 'សូមបញ្ចូលអ៊ីមែលរបស់អ្នក ដើម្បីស្នើសុំប្រើប្រាស់មុន។',
       errorInvalid: 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ (ឧ. name@company.com)។',
       errorDuplicate: 'អ៊ីមែលនេះមានក្នុងបញ្ជីស្នើសុំរបស់ Phkay រួចហើយ។',
-      errorFailed: 'មិនអាចរក្សាទុកសំណើរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត ឬសរសេរមក hi@phkayai.com។',
-      privacyNote: 'យើងប្រើអ៊ីមែលរបស់អ្នក ដើម្បីទាក់ទងអំពីការប្រើប្រាស់មុនតែប៉ុណ្ណោះ។',
+      errorFailed: 'មិនអាចរក្សាទុកកិច្ចការរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត ឬសរសេរមក hi@phkayai.com។',
+      privacyNote: 'អ៊ីមែលរបស់អ្នក និងត្រូវបានប្រើសម្រាប់តែការចុះឈ្មោះប្រើប្រាស់តែប៉ុណ្ណោះ។',
       privacyLink: 'គោលការណ៍ឯកជនភាព',
     },
     content: {
       sections: [
         {
           id: 'request-path',
-          title: 'រាល់សំណើដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
+          title: 'រាល់កិច្ចការដើរតាមផ្លូវច្បាស់លាស់តែមួយ',
           paragraphs: [
-            'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូដែល ដែនកំណត់អត្រា និងថវិកា មុនពេលបញ្ជូនសំណើទៅម៉ូដែលរបស់វា។',
+            'Phkay ពិនិត្យសិទ្ធិកូនសោ ការចូលប្រើម៉ូឌែល ដែនកំណត់អត្រាជោគជ័យ និងថវិកា មុនពេលបញ្ជូនកិច្ចការទៅម៉ូឌែលរបស់វា។',
           ],
           items: [
             {
@@ -848,24 +974,35 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'ផ្ទៀងផ្ទាត់សិទ្ធិកូនសោក្នុងកន្លែងការងារ។',
             },
             {
-              title: 'ម៉ូដែលអនុញ្ញាត',
-              body: 'ពិនិត្យម៉ូដែលធៀបនឹងបញ្ជីអនុញ្ញាតរបស់កូនសោ។',
+              title: 'ម៉ូឌែលអនុញ្ញាត',
+              body: 'ពិនិត្យម៉ូឌែលធៀបនឹងបញ្ជីអនុញ្ញាតរបស់កូនសោ។',
             },
             {
               title: 'កំណត់ចំណាយ និងអត្រា',
-              body: 'ពិនិត្យដែនកំណត់សំណើ និងតូខឹន។',
+              body: 'ពិនិត្យដែនកំណត់កិច្ចការ និងតូខឹន។',
             },
             {
               title: 'ពិនិត្យថវិកា',
-              body: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃសំណើ។',
+              body: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃកិច្ចការ។',
             },
           ],
+        },
+        {
+          id: 'top-models',
+          title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
+          paragraphs: [
+            'ម៉ូឌែលដែលត្រូវបានប្រើប្រាស់ច្រើនជាងគេតាមរយៈ Phkay ក្នុងរយៈពេល 30 ថ្ងៃចុងក្រោយ រៀបចំតាមចំណែកនៃកិច្ចការ។',
+          ],
+          items: TOP_MODELS.map((model) => ({
+            title: model.name,
+            body: `${model.providerName} · ចំណែក ${model.share.toFixed(1)}% · ${formatCompactNumber(model.requests)} កិច្ចការ`,
+          })),
         },
         {
           id: 'about',
           title: 'វេទិកា Agentic តែមួយ លើច្រកចូលស្អាតតែមួយ។',
           paragraphs: [
-            'ជ្រើសរើសតួនាទីភ្នាក់ងារ ដើម្បីមើលថាម៉ូដែលណាដោះស្រាយការងារ និងរបៀបដែល Phkay បញ្ជូនវាតាមច្រកចូលតែមួយ។',
+            'ជ្រើសរើសតួនាទីភ្នាក់ងារ ដើម្បីមើលថាម៉ូឌែលណាដោះស្រាយការងារ និងរបៀបដែល Phkay បញ្ជូនវាតាមច្រកចូលតែមួយ។',
           ],
           items: [
             {
@@ -874,7 +1011,7 @@ export const COPY: Record<Locale, SiteCopy> = {
             },
             {
               title: 'អនុវត្តកំណត់ចំណាយ និងវិសាលភាពមុនពេលដំណើរការ',
-              body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាសំណើណាដែល Phkay ទប់ស្កាត់មុនពេលហៅម៉ូដែល។',
+              body: 'កែសម្រួលវិធានការពារ ដើម្បីមើលថាកិច្ចការណាដែល Phkay គួរទប់ស្កាត់មុនពេលហៅម៉ូឌែល។',
             },
             {
               title: 'តាមដានរាល់ការហៅឧបករណ៍ ដោយមិនរក្សាទុកមាតិកា',
@@ -884,7 +1021,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         },
         {
           id: 'apis',
-          title: 'រក្សាទ្រង់ទ្រាយ API ដែលអ្នកប្រើ។',
+          title: 'រក្សាទ្រង់ទ្រាយ សោ ដែលអ្នកប្រើ។',
           paragraphs: [
             'Phkay ផ្តល់ផ្លូវ JSON និង SSE ដើម។ វាមិនបកប្រែពិធីការអ្នកផ្តល់សេវាមួយទៅជាមួយផ្សេងទៀតទេ។',
           ],
@@ -907,34 +1044,34 @@ export const COPY: Record<Locale, SiteCopy> = {
           id: 'usage',
           title: 'គ្រប់គ្រងការប្រើប្រាស់, ដឹងពីអ្វីដែលត្រូវបានកត់ត្រា',
           paragraphs: [
-            'មើលពីរបៀបដែលការចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាសំណើដំណើរការ មុនពេលអ្នកភ្ជាប់។',
+            'មើលពីរបៀបចូលប្រើ វិក័យប័ត្រអ្នកផ្តល់សេវា និងកំណត់ត្រាកិច្ចការដំណើរការ មុនពេលអ្នកភ្ជាប់។',
           ],
           items: [
             {
               title: 'ដែនកំណត់ត្រូវបានអនុវត្តមុនពេលបញ្ជូន',
-              body: 'កំណត់ថវិកា អត្រាសំណើ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូដែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
+              body: 'កំណត់ថវិកា អត្រាកិច្ចការ និងតូខឹន ចំនួនស្របគ្នា និងបញ្ជីម៉ូឌែលអនុញ្ញាតតាមកម្រិតដែលកន្លែងការងាររបស់អ្នកត្រូវការ។',
             },
             {
               title: 'គណនីតែមួយសម្រាប់អ្នកផ្តល់សេវាទាំងអស់',
-              body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ សំណើប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
+              body: 'Phkay ភ្ជាប់ទៅអ្នកផ្តល់សេវាគ្រប់រូបតាមរយៈគណនីរបស់ខ្លួន ដូច្នេះអ្នកមិនត្រូវការកូនសោរបស់អ្នកផ្តល់សេវាទេ។ កិច្ចការប្រើឥណទានកន្លែងការងាររបស់អ្នក ហើយលក្ខខណ្ឌអ្នកផ្តល់សេវានៅតែអនុវត្ត។',
             },
             {
-              title: 'Zero Data Retention សម្រាប់មាតិកាសំណើ',
-              body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែទិន្នន័យមេតា ដូចជាម៉ូដែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។ ទិន្នន័យមេតាឆៅផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
+              title: 'Zero Data Retention សម្រាប់មាតិកាកិច្ចការ',
+              body: 'Phkay មិនដែលសរសេរ prompt ចម្លើយ ឯកសារ ឬមាតិកាកែកំហុស ទៅក្នុងឌីសទេ។ កំណត់ត្រារក្សាតែ metadata ដូចជាម៉ូឌែល ស្ថានភាព ភាពយឺត តូខឹន និងថ្លៃដើម។​ Raw metadata ផុតកំណត់ក្រោយ 30 ថ្ងៃ។',
             },
             {
               title: 'រាល់ការព្យាយាមមានគណនេយ្យ',
-              body: 'Phkay ពិនិត្យរាល់សំណើ និងកក់ទុកមុនពេលបញ្ជូន បន្ទាប់មកទូទាត់តាមការប្រើប្រាស់ដែលអ្នកផ្តល់សេវារាយការណ៍ដែលមានសុពលភាព។',
+              body: 'Phkay ពិនិត្យរាល់កិច្ចការ និងកក់ទុកមុនពេលបញ្ជូន បន្ទាប់មកទូទាត់តាមការប្រើប្រាស់ដែលអ្នកផ្តល់សេវារាយការណ៍ដែលមានសុពលភាព។',
             },
           ],
         },
       ],
     },
     seo: {
-      homeTitle: 'Phkay | ច្រកចូល AI និងវេទិកាភ្នាក់ងារ AI',
+      homeTitle: 'Phkay | ច្រកចូល បញ្ញាសប្បនិម្មិត និងវេទិកាភ្នាក់ងារ បញ្ញាសប្បនិម្មិត',
       homeDescription:
-        'Phkay ផ្តល់ឱ្យក្រុមការងារនូវកន្លែងច្បាស់លាស់តែមួយ ដើម្បីភ្ជាប់ម៉ូដែល AI គ្រប់គ្រងការចូលប្រើ និងយល់ពីការប្រើប្រាស់។',
-      ogAlt: 'Phkay — API តែមួយ។ វិធីច្រើនទៀតដើម្បីបង្កើត។',
+        'Phkay ផ្តល់ឱ្យក្រុមការងារនូវកន្លែងច្បាស់លាស់តែមួយ ដើម្បីភ្ជាប់ម៉ូឌែល បញ្ញាសប្បនិម្មិត គ្រប់គ្រងការចូលប្រើ និងយល់ពីការប្រើប្រាស់។',
+      ogAlt: 'Phkay — សោ តែមួយ។ វិធីច្រើនទៀតដើម្បីបង្កើត។',
       faqTitle: 'សំណួរដែលសួរញឹកញាប់',
     },
   },

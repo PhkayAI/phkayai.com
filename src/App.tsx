@@ -9,63 +9,77 @@ import { ApiLanesSection } from './components/ApiLanesSection';
 import { HeroStar3D } from './components/HeroStar3D';
 import { EarlyAccessForm } from './components/EarlyAccessForm';
 import { LandingAuthButton } from './components/LandingAuthButton';
+import { LocalizedText } from './components/LocalizedText';
+import { NotificationBar } from './components/NotificationBar';
 import { PreflightSimulator } from './components/PreflightSimulator';
-import {
-  FEATURED_PROVIDERS,
-  PhkayMark,
-  ProviderIcon,
-} from './components/ProviderIcons';
+import { FEATURED_PROVIDERS, ProviderIcon } from './components/ProviderIcons';
 import { RequestPathSection } from './components/RequestPathSection';
+import { ScrollMorphNavbar } from './components/ScrollMorphNavbar';
 import { SiteFooter } from './components/SiteFooter';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
+import { TopModelsSection } from './components/TopModelsSection';
 import { UsageAndFaqSection } from './components/UsageAndFaqSection';
 import { useLandingControls } from './hooks/useLandingControls';
 import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
-import { COPY } from './lib/i18n';
-import { localizedPath, useLocale } from './lib/locale';
+import { useLocale } from './lib/locale';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const landingStatus = useLandingControls();
-  const { copy, locale, switchLocale } = useLocale();
-  const otherLocale = locale === 'en' ? 'km' : 'en';
+  const { copy, locale } = useLocale();
   const requestStackRef = useRef<HTMLDivElement | null>(null);
   const requestPinRef = useRef<HTMLDivElement | null>(null);
+  const underlayPagesRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLElement | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // GSAP stacking:
-  // 1. Request Path pins while the title page slides over it and hides.
+  // 1. Request Path and Top Models share the pinned base layer. Scrolling moves
+  //    Top Models up beneath the header, then the title page floats over it
+  //    and hides the pinned base.
   // 2. The details page sits behind the title page and pins at the back while
   //    the title page scrolls away, then continues in normal flow.
   useEffect(() => {
     const stack = requestStackRef.current;
     const pin = requestPinRef.current;
+    const pages = underlayPagesRef.current;
     const title = titleRef.current;
     const details = detailsRef.current;
-    if (!stack || !pin || !title || !details || prefersReducedMotion) return;
+    if (!stack || !pin || !pages || !title || !details || prefersReducedMotion) return;
 
     const headerOffset = () => (window.matchMedia('(max-width: 680px)').matches ? 76 : 88);
+    const requestPageHeight = () =>
+      pages.querySelector<HTMLElement>('[data-underlay-page="request-path"]')?.offsetHeight ?? 0;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
+      const syncPages = (self: ScrollTrigger) => {
+        const shift = requestPageHeight();
+        const travel = Math.min(Math.max(0, self.progress * (self.end - self.start)), shift);
+        pages.style.transform = `translate3d(0, ${-travel}px, 0)`;
+      };
+
+      const baseTrigger = ScrollTrigger.create({
         trigger: pin,
         start: () => `top ${headerOffset()}px`,
         endTrigger: title,
-        end: () => `top ${headerOffset()}px`,
+        end: 'top top',
         pin: true,
         pinSpacing: false,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        onRefresh: syncPages,
+        onUpdate: syncPages,
         onLeave: () => {
           pin.style.visibility = 'hidden';
         },
-        onEnterBack: () => {
+        onEnterBack: (self) => {
           pin.style.visibility = '';
+          syncPages(self);
         },
       });
+      syncPages(baseTrigger);
 
       ScrollTrigger.create({
         trigger: details,
@@ -80,52 +94,32 @@ export default function App() {
       });
     }, stack);
 
-    const refresh = () => ScrollTrigger.refresh();
-    const raf = window.requestAnimationFrame(refresh);
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(refresh).catch(() => {});
-    }
     return () => {
-      window.cancelAnimationFrame(raf);
-      pin.style.visibility = '';
       ctx.revert();
+      pin.style.visibility = '';
+      pages.style.transform = '';
     };
   }, [prefersReducedMotion]);
 
+  // The hero form and translated text can shift the usage cards after first paint.
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const refresh = () => ScrollTrigger.refresh();
+    const raf = window.requestAnimationFrame(refresh);
+    document.fonts?.addEventListener('loadingdone', refresh);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      document.fonts?.removeEventListener('loadingdone', refresh);
+    };
+  }, [landingStatus, locale, prefersReducedMotion]);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header — exact original structure with properly sized shadcn Button */}
-      <div className="site-header-shell">
-        <div className="page-shell">
-          <header className="site-header">
-            <a className="brand" href="#" aria-label={copy.nav.homeAria}>
-              <PhkayMark className="brand-mark" />
-              <span>Phkay</span>
-            </a>
+      <NotificationBar />
 
-            <nav className="site-nav" aria-label={copy.nav.mainNavAria}>
-              <a href="#about">{copy.nav.models}</a>
-              <a href="#apis">{copy.nav.api}</a>
-              <a
-                href={`${localizedPath(otherLocale, window.location.pathname)}${window.location.search}${window.location.hash}`}
-                hrefLang={otherLocale}
-                lang={otherLocale}
-                aria-label={copy.switchLanguageAria}
-                onClick={(event) => {
-                  event.preventDefault();
-                  switchLocale(otherLocale);
-                }}
-              >
-                {COPY[otherLocale].localeLabel}
-              </a>
-              <LandingAuthButton
-                status={landingStatus}
-                action="signin"
-                placement="header"
-              />
-            </nav>
-          </header>
-        </div>
+      <div className="site-header">
+        {/* Scroll Morph Navbar — original header that folds into a floating glass pill */}
+        <ScrollMorphNavbar />
       </div>
 
       <main>
@@ -136,12 +130,14 @@ export default function App() {
           <div className="hero-layout">
             <div className="hero-content">
               <h1 id="hero-title">
-                {copy.hero.headlineLine1}{' '}
-                <br />
-                {copy.hero.headlinePrefix}
-                <span>{copy.hero.headlineAccent}</span>
+                <LocalizedText>{({ hero }) => (
+                  <>
+                    {hero.headlineLine1}{' '}<br />
+                    {hero.headlinePrefix}<span className="hero-accent">{hero.headlineAccent}</span>
+                  </>
+                )}</LocalizedText>
               </h1>
-              <p className="hero-copy">{copy.hero.description}</p>
+              <p className="hero-copy"><LocalizedText>{c => c.hero.description}</LocalizedText></p>
 
               <div className="hero-actions">
                 {landingStatus === 'register' ? (
@@ -197,11 +193,22 @@ export default function App() {
           </div>
         </section>
 
-        {/* Request Path pins while the title page slides over it */}
-        <div className="request-agentic-stack" ref={requestStackRef}>
+        {/* Request Path and Top Models share the base layer beneath the title page */}
+        <div
+          className={`request-agentic-stack${prefersReducedMotion ? ' is-static' : ''}`}
+          ref={requestStackRef}
+        >
           <div className="request-pin" ref={requestPinRef}>
-            {/* Request Path Section */}
-            <RequestPathSection />
+            <div className="request-underlay-stage">
+              <div className="request-underlay-pages" ref={underlayPagesRef}>
+                <div className="request-underlay-page" data-underlay-page="request-path">
+                  <RequestPathSection />
+                </div>
+                <div className="request-underlay-page" data-underlay-page="top-models">
+                  <TopModelsSection />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Title-only full-bleed floating page */}
@@ -232,24 +239,24 @@ export default function App() {
               >
               <div className="agentic-row model-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.models.title}</h3>
-                  <p>{copy.agentic.rows.models.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.models.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.models.body}</LocalizedText></p>
                 </div>
                 <AgentStarMesh />
               </div>
 
               <div className="agentic-row guard-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.guards.title}</h3>
-                  <p>{copy.agentic.rows.guards.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.guards.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.guards.body}</LocalizedText></p>
                 </div>
                 <PreflightSimulator />
               </div>
 
               <div className="agentic-row audit-row">
                 <div className="agentic-copy">
-                  <h3>{copy.agentic.rows.audit.title}</h3>
-                  <p>{copy.agentic.rows.audit.body}</p>
+                  <h3><LocalizedText>{c => c.agentic.rows.audit.title}</LocalizedText></h3>
+                  <p><LocalizedText>{c => c.agentic.rows.audit.body}</LocalizedText></p>
                 </div>
                 <AgentTrace />
               </div>

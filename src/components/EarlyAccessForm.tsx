@@ -9,6 +9,7 @@ import {
   saveJoinedEmail,
 } from '../lib/earlyAccess';
 import { useLocale } from '../lib/locale';
+import { LocalizedText } from './LocalizedText';
 
 const config = earlyAccessConfig({
   VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
@@ -27,7 +28,7 @@ export function EarlyAccessForm({ placement }: EarlyAccessFormProps) {
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'errorEmpty' | 'errorInvalid' | 'errorFailed' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [joined, setJoined] = useState<string | null>(() => loadJoinedEmail());
 
@@ -36,11 +37,11 @@ export function EarlyAccessForm({ placement }: EarlyAccessFormProps) {
     if (submitting) return;
     const normalized = normalizeEmail(email);
     if (!normalized) {
-      setError(text.errorEmpty);
+      setError('errorEmpty');
       return;
     }
     if (!isValidEmail(normalized)) {
-      setError(text.errorInvalid);
+      setError('errorInvalid');
       return;
     }
     setError(null);
@@ -54,13 +55,13 @@ export function EarlyAccessForm({ placement }: EarlyAccessFormProps) {
       setEmail('');
       return;
     }
-    setError(result === 'invalid' ? text.errorInvalid : text.errorFailed);
+    setError(result === 'invalid' ? 'errorInvalid' : 'errorFailed');
   };
 
   if (joined) {
     return (
       <div className={`early-access early-access-${placement} is-joined`} role="status" aria-live="polite">
-        <p className="early-access-confirmed">{text.confirmedTitle}</p>
+        <p className="early-access-confirmed"><LocalizedText>{c => c.earlyAccess.confirmedTitle}</LocalizedText></p>
         <p className="early-access-email">{joined}</p>
         <button
           type="button"
@@ -70,7 +71,7 @@ export function EarlyAccessForm({ placement }: EarlyAccessFormProps) {
             requestAnimationFrame(() => inputRef.current?.focus());
           }}
         >
-          {text.useAnother}
+          <LocalizedText>{c => c.earlyAccess.useAnother}</LocalizedText>
         </button>
       </div>
     );
@@ -109,11 +110,16 @@ export function EarlyAccessForm({ placement }: EarlyAccessFormProps) {
       </div>
       {error ? (
         <p id={errorId} className="early-access-error" role="alert">
-          {error}
+          <LocalizedText>{c => c.earlyAccess[error]}</LocalizedText>
         </p>
       ) : (
         <p className="early-access-note">
-          {text.privacyNote} <a href="/privacy/">{text.privacyLink}</a>
+          <LocalizedText>{({ earlyAccess }, active) => (
+            <>
+              {earlyAccess.privacyNote}{' '}
+              {active ? <a href="/privacy/">{earlyAccess.privacyLink}</a> : earlyAccess.privacyLink}
+            </>
+          )}</LocalizedText>
         </p>
       )}
     </form>

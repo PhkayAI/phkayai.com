@@ -10,8 +10,9 @@ import { createWordmarkCloud } from './hero-star/wordmark-cloud';
 import { PhkayMark } from './ProviderIcons';
 import { StarfieldCanvas } from './StarfieldCanvas';
 import { useLocale } from '../lib/locale';
+import { LocalizedText } from './LocalizedText';
 
-function FooterWordmark() {
+function FooterWordmark({ brand }: { brand: string }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(false);
@@ -48,12 +49,12 @@ function FooterWordmark() {
       cleanup?.();
       setActive(false);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, brand]);
 
   return (
     <div ref={stageRef} className="footer-wordmark" data-active={active || undefined}>
       <PhkayMark className="footer-wordmark-mark" focusable="false" />
-      <span>Phkay</span>
+      <span>{brand}</span>
       <canvas ref={canvasRef} aria-hidden="true" />
     </div>
   );
@@ -68,16 +69,16 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
       <div className="footer-upper">
         <div className="footer-main page-shell">
           <section className="closing-cta" aria-labelledby="closing-title">
-            <h2 id="closing-title">{copy.footer.closingTitle}</h2>
+            <h2 id="closing-title"><LocalizedText>{c => c.footer.closingTitle}</LocalizedText></h2>
           </section>
 
           <nav className="footer-nav" aria-label={copy.footer.navAria}>
             <div className="footer-cta-column">
-              <span className="brand">Phkay</span>
+              <span className="brand">{copy.brand}</span>
               <p className="footer-cta-copy">
-                {landingStatus === 'coming_soon'
-                  ? copy.footer.comingSoon
-                  : copy.footer.registerCopy}
+                <LocalizedText>{({ footer }) => landingStatus === 'coming_soon'
+                  ? footer.comingSoon
+                  : footer.registerCopy}</LocalizedText>
               </p>
               {landingStatus === 'register' ? (
                 <LandingAuthButton
@@ -91,31 +92,31 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
             </div>
             <div>
               <h3>{copy.footer.platform}</h3>
-              <a href="#about">{copy.footer.models}</a>
-              <a href="#request-path">{copy.footer.requestPath}</a>
-              <a href="#usage">{copy.footer.usageAndData}</a>
+              <a href="#about"><LocalizedText>{c => c.footer.models}</LocalizedText></a>
+              <a href="#request-path"><LocalizedText>{c => c.footer.requestPath}</LocalizedText></a>
+              <a href="#usage"><LocalizedText>{c => c.footer.usageAndData}</LocalizedText></a>
             </div>
             <div>
               <h3>{copy.footer.resources}</h3>
-              <a href="#apis">{copy.footer.apiDocs}</a>
-              <a href="#faq">{copy.footer.commonQuestions}</a>
+              <a href="#apis"><LocalizedText>{c => c.footer.apiDocs}</LocalizedText></a>
+              <a href="#faq"><LocalizedText>{c => c.footer.commonQuestions}</LocalizedText></a>
             </div>
           </nav>
         </div>
       </div>
       <div className="footer-brand-section">
         <div className="footer-brand">
-          <FooterWordmark />
+          <FooterWordmark brand={copy.brand} />
         </div>
       </div>
       <div className="footer-bottom-shell">
         <div className="footer-bottom page-shell">
-          <p>© {new Date().getFullYear()} Phkay</p>
+          <p>© {new Date().getFullYear()} {copy.brand}</p>
           <nav className="footer-legal" aria-label={copy.footer.legalAria}>
-            <a href="/terms/">{copy.footer.terms}</a>
-            <a href="/privacy/">{copy.footer.privacy}</a>
-            <a href="/acceptable-use/">{copy.footer.acceptableUse}</a>
-            <a href={`mailto:${SITE_META.email}`}>{copy.footer.contact}</a>
+            <a href="/terms/"><LocalizedText>{c => c.footer.terms}</LocalizedText></a>
+            <a href="/privacy/"><LocalizedText>{c => c.footer.privacy}</LocalizedText></a>
+            <a href="/acceptable-use/"><LocalizedText>{c => c.footer.acceptableUse}</LocalizedText></a>
+            <a href={`mailto:${SITE_META.email}`}><LocalizedText>{c => c.footer.contact}</LocalizedText></a>
           </nav>
           <p aria-hidden="true" />
         </div>
