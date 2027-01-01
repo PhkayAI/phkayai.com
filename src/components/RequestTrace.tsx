@@ -6,22 +6,21 @@ import {
   GitBranchIcon,
   SendIcon,
   ShieldCheckIcon,
-  SquareTerminalIcon,
   Tick02Icon,
 } from '@hugeicons/core-free-icons';
-import { AGENT_TRACE_STEPS, type AgentTraceStep } from '../lib/phkayLogic';
+import { TRACE_STEPS, type TraceStep } from '../lib/phkayLogic';
 import { usePrefersReducedMotion } from '../lib/use-prefers-reduced-motion';
 import { ProviderIcon } from './ProviderIcons';
 import { useLocale } from '../lib/locale';
 
-type PreviewProps = { step: AgentTraceStep };
+type PreviewProps = { step: TraceStep };
 
-function AccessChecks({ step }: PreviewProps) {
-  const { copy } = useLocale();
+function Checks({ step }: PreviewProps) {
+  const { requestTrace: text } = useLocale().copy;
   const checks = [
-    [copy.agentTrace.checks.apiKey, step.target],
-    [copy.agentTrace.checks.budget, copy.agentTrace.stepValues[step.id]?.budgetHold ?? ''],
-    [copy.agentTrace.checks.accessScope, 'workspace:prod'],
+    [text.checks.apiKey, step.target],
+    [text.checks.budget, text.held('$0.12')],
+    [text.checks.scope, 'production'],
   ];
   return (
     <ul className="audit-checks">
@@ -36,57 +35,57 @@ function AccessChecks({ step }: PreviewProps) {
   );
 }
 
-function TaskPlan({ step }: PreviewProps) {
-  const { copy } = useLocale();
+function FirstTry({ step }: PreviewProps) {
+  const { firstTry } = useLocale().copy.requestTrace;
   return (
     <div className="audit-plan">
       <div className="audit-model"><ProviderIcon provider="anthropic" />{step.target}</div>
       <ol>
-        <li data-action>{copy.agentTrace.planActions.analyze}</li>
-        <li data-action>{copy.agentTrace.planActions.selectRepo}</li>
-        <li data-action>{copy.agentTrace.planActions.prepare} <code>search_symbols()</code></li>
+        <li data-action>{firstTry.held}</li>
+        <li data-action>{firstTry.sent}</li>
+        <li data-action>{firstTry.busy} <code>429</code></li>
       </ol>
     </div>
   );
 }
 
-function SearchTerminal({ step }: PreviewProps) {
-  const { copy } = useLocale();
+function Fallback({ step }: PreviewProps) {
+  const { fallback } = useLocale().copy.requestTrace;
   return (
     <div className="audit-terminal">
       <div>{step.target}</div>
-      <div><HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /><span>search_symbols()</span></div>
-      <div data-action>{copy.agentTrace.readOnlySandbox}</div>
-      <div data-action>{copy.agentTrace.stepValues[step.id]?.matchedFiles ?? ''}</div>
+      <div><HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /><span>{fallback.retry}</span></div>
+      <div data-action>{fallback.newHold}</div>
+      <div data-action>{fallback.connected}</div>
     </div>
   );
 }
 
 function Delivery({ step }: PreviewProps) {
-  const { copy } = useLocale();
+  const { requestTrace: text } = useLocale().copy;
   const input = step.inputTokens ?? 0;
   return (
     <div className="audit-delivery">
-      <div className="audit-model"><ProviderIcon provider="openai" />{step.target}</div>
+      <div className="audit-model"><ProviderIcon provider="anthropic" />{step.target}</div>
       <div className="audit-meter" aria-hidden="true">
         <span style={{ width: `${input / step.tokens * 100}%` }} />
       </div>
       <div className="audit-usage" data-action>
-        <span>{copy.agentTrace.input(input)}</span>
-        <span>{copy.agentTrace.output(step.tokens - input)}</span>
+        <span>{text.input(input)}</span>
+        <span>{text.output(step.tokens - input)}</span>
       </div>
       <div className="audit-delivered" data-action>
-        <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2} aria-hidden="true" />{copy.agentTrace.delivered}
+        <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2} aria-hidden="true" />{text.delivered}
       </div>
     </div>
   );
 }
 
 const stages = [
-  { icon: ShieldCheckIcon, Preview: AccessChecks },
-  { icon: GitBranchIcon, Preview: TaskPlan },
-  { icon: SquareTerminalIcon, Preview: SearchTerminal },
-  { icon: SendIcon, Preview: Delivery },
+  { icon: ShieldCheckIcon, Preview: Checks },
+  { icon: SendIcon, Preview: FirstTry },
+  { icon: GitBranchIcon, Preview: Fallback },
+  { icon: Tick02Icon, Preview: Delivery },
 ];
 
 function Handoff({ turn }: { turn: boolean }) {
@@ -128,7 +127,7 @@ function animateHandoff(sequence: gsap.core.Timeline, link: Element) {
     .set(dots, { opacity: 0 });
 }
 
-export function AgentTrace() {
+export function RequestTrace() {
   const { copy } = useLocale();
   const grid = useRef<HTMLOListElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -173,10 +172,10 @@ export function AgentTrace() {
 
   return (
     <figure className="audit-trace" data-trace>
-      <ol className="audit-grid" ref={grid} aria-label={copy.agentTrace.figureAria}>
+      <ol className="audit-grid" ref={grid} aria-label={copy.requestTrace.figureAria}>
         {stages.map(({ icon, Preview }, i) => {
-          const step = AGENT_TRACE_STEPS[i];
-          const title = copy.agentTrace.stages[i];
+          const step = TRACE_STEPS[i];
+          const title = copy.requestTrace.stages[i];
           return (
             <li key={step.id} className="audit-panel" data-active={!reduced && active === i}>
               <div className="audit-heading">
@@ -187,7 +186,7 @@ export function AgentTrace() {
               <div className="audit-preview"><Preview step={step} /></div>
               <div className="audit-footer">
                 <span>{step.latencyMs} ms</span>
-                <span>{step.tokens} {copy.agentTrace.tokensLabel}</span>
+                <span>{step.tokens} {copy.requestTrace.tokensLabel}</span>
                 <span>{step.settledCost}</span>
               </div>
               {i < stages.length - 1 && <Handoff turn={i === 1} />}

@@ -2,10 +2,7 @@ import type { ReactNode } from 'react';
 import { COPY, type SiteCopy } from '../lib/i18n';
 import { useLocale } from '../lib/locale';
 
-/**
- * Both translations occupy one grid cell, so the browser reserves the larger
- * wrapped size even after a resize or font load. Only the active text is exposed.
- */
+/** Renders both translations so a language switch needs no new text. Only the active one shows. */
 export function LocalizedText({
   children,
 }: {

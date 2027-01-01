@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { LandingStatus } from '../lib/landingControls';
 import { usePrefersReducedMotion } from '../lib/use-prefers-reduced-motion';
 import { CursorStarfield } from './CursorStarfield';
 import { EarlyAccessForm } from './EarlyAccessForm';
-import { LandingAuthButton } from './LandingAuthButton';
+import { GetStartedButton } from './GetStartedButton';
 import { SITE_META } from '../lib/i18n';
 import { mountHeroStar } from './hero-star/hero-star';
 import { createWordmarkCloud } from './hero-star/wordmark-cloud';
@@ -60,7 +59,7 @@ function FooterWordmark({ brand }: { brand: string }) {
   );
 }
 
-export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) {
+export function SiteFooter({ signupUrl }: { signupUrl: string | null }) {
   const { copy } = useLocale();
   return (
     <footer className="site-footer" id="docs">
@@ -74,32 +73,27 @@ export function SiteFooter({ landingStatus }: { landingStatus: LandingStatus }) 
 
           <nav className="footer-nav" aria-label={copy.footer.navAria}>
             <div className="footer-cta-column">
-              <span className="brand">{copy.brand}</span>
               <p className="footer-cta-copy">
-                <LocalizedText>{({ footer }) => landingStatus === 'coming_soon'
-                  ? footer.comingSoon
-                  : footer.registerCopy}</LocalizedText>
+                <LocalizedText>{({ footer }) => signupUrl
+                  ? footer.registerCopy
+                  : footer.comingSoon}</LocalizedText>
               </p>
-              {landingStatus === 'register' ? (
-                <LandingAuthButton
-                  status={landingStatus}
-                  action="signup"
-                  placement="footer"
-                />
+              {signupUrl ? (
+                <GetStartedButton href={signupUrl} />
               ) : (
                 <EarlyAccessForm placement="footer" />
               )}
             </div>
             <div>
               <h3>{copy.footer.platform}</h3>
-              <a href="#about"><LocalizedText>{c => c.footer.models}</LocalizedText></a>
-              <a href="#request-path"><LocalizedText>{c => c.footer.requestPath}</LocalizedText></a>
+              <a href="#request-path"><LocalizedText>{c => c.footer.howItWorks}</LocalizedText></a>
+              <a href="#about"><LocalizedText>{c => c.footer.agents}</LocalizedText></a>
               <a href="#usage"><LocalizedText>{c => c.footer.usageAndData}</LocalizedText></a>
             </div>
             <div>
               <h3>{copy.footer.resources}</h3>
-              <a href="#apis"><LocalizedText>{c => c.footer.apiDocs}</LocalizedText></a>
-              <a href="#faq"><LocalizedText>{c => c.footer.commonQuestions}</LocalizedText></a>
+              <a href="#apis"><LocalizedText>{c => c.footer.apiFormats}</LocalizedText></a>
+              <a href="#faq"><LocalizedText>{c => c.footer.faq}</LocalizedText></a>
             </div>
           </nav>
         </div>

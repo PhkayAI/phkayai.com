@@ -1,15 +1,10 @@
 import { demoModels } from './demoModels';
 import { COPY, type Locale } from './i18n';
 
-export type GuardKey = 'allow' | 'cap' | 'sandbox' | 'logs';
-type RunScenarioId = 'research' | 'unlisted' | 'runaway' | 'tool';
+export type GuardKey = 'allow' | 'cap' | 'rate';
+type RunScenarioId = 'research' | 'unlisted' | 'runaway' | 'burst';
 
-export interface GuardState {
-  allow: boolean;
-  cap: boolean;
-  sandbox: boolean;
-  logs: boolean;
-}
+export type GuardState = Record<GuardKey, boolean>;
 
 interface GuardVerdict {
   pass: boolean;
@@ -28,80 +23,41 @@ export const RUN_SCENARIOS: RunScenario[] = [
   { id: 'research', estimatedHold: '$0.31' },
   { id: 'unlisted', estimatedHold: '$0.48' },
   { id: 'runaway', estimatedHold: '$4.20' },
-  { id: 'tool', estimatedHold: '$0.22' },
+  { id: 'burst', estimatedHold: '$0.22' },
 ];
+
+/** The one limit each scenario runs into, when that limit is on. */
+const SCENARIO_GUARD: Partial<Record<RunScenarioId, GuardKey>> = {
+  unlisted: 'allow',
+  runaway: 'cap',
+  burst: 'rate',
+};
 
 export function evaluateGuardrails(
   run: RunScenarioId,
   guards: GuardState,
   locale: Locale = 'en'
 ): GuardVerdict {
-  const verdicts = COPY[locale].preflight.verdicts;
-  const buildNote = (capSpecial: boolean) =>
-    `${capSpecial ? verdicts.capLogged : verdicts.decisionLogged} · ${
-      guards.logs ? verdicts.payloadDiscarded : verdicts.payloadKept
-    }`;
+  const text = COPY[locale].preflight.verdicts;
+  const guard = SCENARIO_GUARD[run];
+  const blockedBy = guard && guards[guard] ? guard : undefined;
+  const body = {
+    research: guards.cap ? text.withinBudget : text.noBudget,
+    unlisted: blockedBy ? text.unlistedBlocked(demoModels.gemini.name) : text.unlistedAllowed,
+    runaway: blockedBy ? text.runawayBlocked : text.runawayAllowed,
+    burst: blockedBy ? text.burstBlocked : text.burstAllowed,
+  }[run];
 
-  if (run === 'research') {
-    return {
-      pass: true,
-      title: verdicts.clearedTitle,
-      body: guards.cap ? verdicts.researchWithCap : verdicts.researchNoCap,
-      note: buildNote(false),
-    };
-  }
-
-  if (run === 'unlisted') {
-    return guards.allow
-      ? {
-          pass: false,
-          blockedBy: 'allow',
-          title: verdicts.blockedTitle,
-          body: verdicts.unlistedBlocked(demoModels.gemini.name),
-          note: buildNote(false),
-        }
-      : {
-          pass: true,
-          title: verdicts.clearedTitle,
-          body: verdicts.unlistedCleared,
-          note: buildNote(false),
-        };
-  }
-
-  if (run === 'runaway') {
-    return guards.cap
-      ? {
-          pass: false,
-          blockedBy: 'cap',
-          title: verdicts.blockedTitle,
-          body: verdicts.runawayBlocked,
-          note: buildNote(true),
-        }
-      : {
-          pass: true,
-          title: verdicts.clearedTitle,
-          body: verdicts.runawayCleared,
-          note: buildNote(false),
-        };
-  }
-
-  return guards.sandbox
-    ? {
-        pass: false,
-        blockedBy: 'sandbox',
-        title: verdicts.blockedTitle,
-        body: verdicts.toolBlocked,
-        note: buildNote(false),
-      }
-    : {
-        pass: true,
-        title: verdicts.clearedTitle,
-        body: verdicts.toolCleared,
-        note: buildNote(false),
-      };
+  return {
+    pass: !blockedBy,
+    blockedBy,
+    title: blockedBy ? text.blockedTitle : text.allowedTitle,
+    body,
+    note: text.note,
+  };
 }
 
-export interface AgentTraceStep {
+export interface TraceStep {
   id: string;
   step: string;
   target: string;
@@ -111,11 +67,12 @@ export interface AgentTraceStep {
   settledCost: string;
 }
 
-export const AGENT_TRACE_STEPS: AgentTraceStep[] = [
+/** One request whose first provider is busy, so the next one answers. */
+export const TRACE_STEPS: TraceStep[] = [
   {
     id: 'step-01',
     step: '01',
-    target: 'pk_live_prod-****8a1',
+    target: 'pk_live_****8a1',
     tokens: 0,
     latencyMs: 3,
     settledCost: '$0.0000',
@@ -124,39 +81,39 @@ export const AGENT_TRACE_STEPS: AgentTraceStep[] = [
     id: 'step-02',
     step: '02',
     target: demoModels.sonnet.id,
-    tokens: 842,
-    latencyMs: 640,
-    settledCost: '$0.0068',
+    tokens: 0,
+    latencyMs: 120,
+    settledCost: '$0.0000',
   },
   {
     id: 'step-03',
     step: '03',
-    target: 'mcp://repo-search',
-    tokens: 318,
-    latencyMs: 190,
+    target: demoModels.sonnet.id,
+    tokens: 0,
+    latencyMs: 40,
     settledCost: '$0.0000',
   },
   {
     id: 'step-04',
     step: '04',
-    target: demoModels.gpt.id,
+    target: demoModels.sonnet.id,
     tokens: 260,
-    latencyMs: 290,
+    latencyMs: 640,
     inputTokens: 182,
-    settledCost: '$0.0004',
+    settledCost: '$0.0017',
   },
 ];
 
-interface AgentTraceTimelineStep {
-  step: AgentTraceStep;
+interface TraceTimelineStep {
+  step: TraceStep;
   startMs: number;
   endMs: number;
 }
 
 /** Places each trace step on a sequential run clock for the waterfall view. */
 export function computeTraceTimeline(
-  steps: AgentTraceStep[]
-): AgentTraceTimelineStep[] {
+  steps: TraceStep[]
+): TraceTimelineStep[] {
   let cursor = 0;
   return steps.map((step) => {
     const startMs = cursor;
@@ -165,7 +122,7 @@ export function computeTraceTimeline(
   });
 }
 
-export function computeTraceTotals(steps: AgentTraceStep[]): {
+export function computeTraceTotals(steps: TraceStep[]): {
   totalTokens: number;
   totalLatencyMs: number;
   formattedLatency: string;
@@ -179,7 +136,7 @@ export function computeTraceTotals(steps: AgentTraceStep[]): {
   };
 }
 
-export type ApiLaneId = 'chat' | 'responses' | 'anthropic';
+export type ApiLaneId = 'chat' | 'responses' | 'anthropic' | 'gemini';
 
 interface ApiLane {
   id: ApiLaneId;
@@ -229,6 +186,18 @@ export const API_LANES: ApiLane[] = [
       '    "messages": [{"role": "user", "content": "Hello"}],',
       '    "max_tokens": 64,',
       '    "stream": false',
+      "  }'",
+    ].join('\n'),
+  },
+  {
+    id: 'gemini',
+    endpoint: 'POST /v1beta/models/{model}:generateContent',
+    command: [
+      `curl "https://i.phkayai.com/v1beta/models/${demoModels.gemini.id}:generateContent" \\`,
+      '  -H "x-goog-api-key: $PHKAY_API_KEY" \\',
+      '  -H "Content-Type: application/json" \\',
+      "  -d '{",
+      '    "contents": [{"parts": [{"text": "Hello"}]}]',
       "  }'",
     ].join('\n'),
   },

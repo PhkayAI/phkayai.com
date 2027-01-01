@@ -1,7 +1,7 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Scroll Morph Navbar
-   - Before scrolling: the Phkay header (brand left, Models / API / language /
-     auth action right, blurred backdrop, no bottom rule).
+   - Before scrolling: the Phkay header (brand left, links, language and
+     call to action right, blurred backdrop, no bottom rule).
    - After scrolling past the offset: the header folds/zooms into the floating
      glass pill from the Framer "Scroll Morph Navbar" component, matching its
      geometry, spring hover indicator, scrollspy and mobile menu.
@@ -114,7 +114,7 @@
   will-change: transform;
 }
 
-/* 0.62s tween, cubic-bezier(0.45, 0, 0.15, 1) ΓÇö component default. */
+/* 0.62s tween, cubic-bezier(0.45, 0, 0.15, 1) - component default. */
 .smn-root.is-animated .smn-morph {
   transition:
     transform 620ms cubic-bezier(0.45, 0, 0.15, 1),
@@ -279,7 +279,7 @@
   letter-spacing: -0.01em;
   line-height: 1.2em;
   white-space: nowrap;
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 .smn-root.is-animated .smn-link-label {
@@ -302,132 +302,34 @@
   line-height: 1.6;
 }
 
-/* CTA pill */
-.smn-cta-wrap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  pointer-events: auto;
-  will-change: transform;
-}
-
-.smn-cta {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 0 21px;
-  box-sizing: border-box;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background-color: #ff925c;
-  color: #09090b;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2em;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.smn-root.is-animated .smn-cta {
-  transition:
-    transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    width 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    height 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    padding 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    border-radius 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    background-color 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    color 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    border-color 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    font-size 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    letter-spacing 620ms cubic-bezier(0.45, 0, 0.15, 1),
-    line-height 620ms cubic-bezier(0.45, 0, 0.15, 1);
-}
-
-/* Original header CTA look before scrolling (matches LandingAuthButton outline). */
-.smn-root:not(.is-morphed) .smn-cta {
-  height: 32px;
-  padding: 0 16px;
-  border-color: var(--ember);
+/* Call to action: outlined at the top, where the hero has the filled one. */
+.smn-link.is-cta {
+  height: 34px;
+  margin-left: 6px;
+  border: 1px solid var(--ember);
   border-radius: var(--radius-lg);
-  background-color: transparent;
-  color: var(--foreground);
-  font-size: 14px;
+}
+
+.smn-root.is-morphed .smn-link.is-cta {
+  border-radius: 999px;
+  background: var(--ember);
+}
+
+.smn-link.is-cta .smn-link-label {
   font-weight: 600;
-  letter-spacing: normal;
-  line-height: 20px;
-}
-
-.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):active {
-  transform: translateY(1px);
-}
-
-.smn-cta-wrap .smn-cta {
-  width: var(--smn-top-cta-w);
-}
-.smn-root.is-morphed .smn-cta-wrap .smn-cta {
-  width: var(--smn-compact-cta-w);
-}
-
-.smn-cta.smn-cta-full {
-  width: 100%;
-  height: 48px;
-}
-
-.smn-cta.is-disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.smn-cta-glow {
-  position: absolute;
-  inset: 0;
-  background: #09090b;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-  pointer-events: none;
-}
-
-.smn-root.is-morphed .smn-cta:not(.is-disabled):hover .smn-cta-glow {
-  opacity: 0.14;
-}
-
-.smn-root.is-morphed .smn-cta:not(.is-disabled):active .smn-cta-glow {
-  opacity: 0.22;
-}
-
-.smn-cta-label {
-  position: relative;
-}
-
-/* Top-state hover layers */
-.smn-root:not(.is-morphed) .smn-cta-glow {
-  background: #9a4524;
-}
-
-.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):hover .smn-cta-glow {
   opacity: 1;
 }
 
-.smn-root:not(.is-morphed) .smn-cta-label {
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+.smn-root.is-morphed .smn-link.is-cta .smn-link-label {
+  color: var(--primary-foreground);
 }
 
-.smn-root:not(.is-morphed) .smn-cta:not(.is-disabled):hover .smn-cta-label {
-  color: #fff;
+.smn-link.is-cta:hover {
+  background: rgb(255 146 92 / 14%);
+}
+
+.smn-root.is-morphed .smn-link.is-cta:hover {
+  background: color-mix(in oklch, var(--ember), white 12%);
 }
 
 /* Mobile hamburger */
@@ -488,7 +390,6 @@
 
 /* Hidden pieces on the compact mobile pill */
 .smn-links.is-hidden,
-.smn-cta-wrap.is-hidden,
 .smn-burger-wrap.is-hidden {
   opacity: 0;
   pointer-events: none;
@@ -566,13 +467,7 @@
   background-color: rgba(245, 241, 234, 0.09);
 }
 
-.smn-menu-cta {
-  display: flex;
-  padding: 6px 0 0;
-}
-
-.smn-root:not(.is-reduced) .smn-menu-item,
-.smn-root:not(.is-reduced) .smn-menu-cta {
+.smn-root:not(.is-reduced) .smn-menu-item {
   animation: smn-menu-item-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(50ms + var(--smn-item-index, 0) * 40ms);
 }
@@ -587,6 +482,17 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* After the base rules: the filled action closes the mobile menu. */
+.smn-menu-item.is-cta,
+.smn-menu-item.is-cta:hover {
+  justify-content: center;
+  margin-top: 6px;
+  border-radius: 20px;
+  background: var(--ember);
+  color: var(--primary-foreground);
+  font-weight: 600;
 }
 
 /* Hidden measurement row */
@@ -642,27 +548,10 @@
   letter-spacing: -0.01em;
 }
 
-.smn-measure-cta-top {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: normal;
-}
-
-.smn-measure-cta-compact {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 /* Reduced motion: same duration-0 behavior as the Framer component. */
 .smn-root.is-reduced .smn-link-label,
 .smn-root.is-reduced .smn-link-indicator,
 .smn-root.is-reduced .smn-link,
-.smn-root.is-reduced .smn-cta,
-.smn-root.is-reduced .smn-cta-glow,
-.smn-root.is-reduced .smn-cta-label,
 .smn-root.is-reduced .smn-logo,
 .smn-root.is-reduced .smn-logo-mark,
 .smn-root.is-reduced .smn-logo-text,

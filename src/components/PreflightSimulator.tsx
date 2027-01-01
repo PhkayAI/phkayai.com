@@ -6,8 +6,8 @@ import { RUN_SCENARIOS, evaluateGuardrails, type GuardKey, type GuardState } fro
 import { useWorkflowCycle } from './WorkflowPlayback';
 import { useLocale } from '../lib/locale';
 
-const initialGuards: GuardState = { allow: true, cap: true, sandbox: true, logs: true };
-const guardKeys: GuardKey[] = ['allow', 'cap', 'sandbox', 'logs'];
+const initialGuards: GuardState = { allow: true, cap: true, rate: true };
+const guardKeys: GuardKey[] = ['allow', 'cap', 'rate'];
 const initialRun = RUN_SCENARIOS.findIndex(run => run.id === 'runaway');
 
 export function PreflightSimulator() {
@@ -44,8 +44,8 @@ export function PreflightSimulator() {
           <div className="guard-meter" aria-hidden="true">
             <span style={{ width: guards.cap ? `${Math.min(hold, 1) * 100}%` : '0%' }} />
           </div>
-          <span>{!guards.cap ? copy.preflight.noRunCap : hold > 1
-            ? copy.preflight.overCap((hold - 1).toFixed(2))
+          <span>{!guards.cap ? copy.preflight.noBudget : hold > 1
+            ? copy.preflight.overBudget((hold - 1).toFixed(2))
             : copy.preflight.remaining((1 - hold).toFixed(2))}</span>
         </div>
       </div>

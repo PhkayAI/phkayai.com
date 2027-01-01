@@ -96,13 +96,12 @@ export function RequestPathSection() {
               </div>
               <div className="rp-rail rp-runs">
                 {runs.map((card, i) => {
-                  const runCopy = copy.requestPath.runs[card.id] ?? { name: card.id, status: '' };
                   return (
                     <button key={card.id} type="button" className="workflow-node"
                       data-testid={`rp-run-${card.id}`} aria-pressed={route === i && stage === dispatch}
                       onClick={() => setFrame(i * stages + dispatch)}>
                       <ProviderIcon provider={card.provider} />
-                      <span><strong>{runCopy.name}</strong><small>{card.model}</small></span>
+                      <span><strong>{copy.requestPath.runs[card.id] ?? card.id}</strong><small>{card.model}</small></span>
                     </button>
                   );
                 })}

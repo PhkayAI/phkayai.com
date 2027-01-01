@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AGENT_TRACE_STEPS,
   API_LANES,
+  TRACE_STEPS,
   computeTraceTotals,
   computeTraceTimeline,
   evaluateGuardrails,
@@ -10,50 +10,43 @@ import {
   validateWorkspaceEmail,
 } from './phkayLogic';
 
-test('evaluateGuardrails blocks runaway loop when $1.00 cap is armed and clears when disarmed', () => {
-  const allOn = { allow: true, cap: true, sandbox: true, logs: true };
-  const blocked = evaluateGuardrails('runaway', allOn);
-  assert.equal(blocked.pass, false);
-  assert.equal(blocked.blockedBy, 'cap');
-  assert.equal(blocked.title, 'Blocked pre-flight');
-  assert.match(blocked.note, /Cap decision logged · content not stored/);
+test('each limit blocks its own scenario, and only while it is on', () => {
+  const allOn = { allow: true, cap: true, rate: true };
+  for (const [run, guard] of [
+    ['unlisted', 'allow'],
+    ['runaway', 'cap'],
+    ['burst', 'rate'],
+  ] as const) {
+    const blocked = evaluateGuardrails(run, allOn);
+    assert.equal(blocked.pass, false);
+    assert.equal(blocked.blockedBy, guard);
+    assert.equal(blocked.title, 'Request blocked');
 
-  const cleared = evaluateGuardrails('runaway', { ...allOn, cap: false, logs: false });
-  assert.equal(cleared.pass, true);
-  assert.equal(cleared.blockedBy, undefined);
-  assert.equal(cleared.title, 'Cleared pre-flight');
-  assert.match(cleared.note, /non-ZDR routes allowed/);
-});
-
-test('evaluateGuardrails enforces model allowlist and tool sandbox independently', () => {
-  const allOn = { allow: true, cap: true, sandbox: true, logs: true };
-  assert.equal(evaluateGuardrails('unlisted', allOn).pass, false);
-  assert.equal(evaluateGuardrails('unlisted', allOn).blockedBy, 'allow');
-  assert.equal(evaluateGuardrails('unlisted', { ...allOn, allow: false }).pass, true);
-
-  assert.equal(evaluateGuardrails('tool', allOn).pass, false);
-  assert.equal(evaluateGuardrails('tool', allOn).blockedBy, 'sandbox');
-  assert.equal(evaluateGuardrails('tool', { ...allOn, sandbox: false }).pass, true);
-
+    const allowed = evaluateGuardrails(run, { ...allOn, [guard]: false });
+    assert.equal(allowed.pass, true);
+    assert.equal(allowed.blockedBy, undefined);
+    assert.equal(allowed.title, 'Request allowed');
+    assert.notEqual(allowed.body, blocked.body);
+  }
   assert.equal(evaluateGuardrails('research', allOn).pass, true);
 });
 
 test('computeTraceTotals aggregates tokens and latency accurately', () => {
-  const totals = computeTraceTotals(AGENT_TRACE_STEPS);
-  assert.equal(totals.totalTokens, 1420);
-  assert.equal(totals.totalLatencyMs, 1123);
-  assert.equal(totals.formattedLatency, '1.12s');
+  const totals = computeTraceTotals(TRACE_STEPS);
+  assert.equal(totals.totalTokens, 260);
+  assert.equal(totals.totalLatencyMs, 803);
+  assert.equal(totals.formattedLatency, '0.80s');
 });
 
 test('computeTraceTimeline places steps sequentially on the run clock', () => {
-  const timeline = computeTraceTimeline(AGENT_TRACE_STEPS);
+  const timeline = computeTraceTimeline(TRACE_STEPS);
   assert.deepEqual(
     timeline.map(({ startMs, endMs }) => [startMs, endMs]),
     [
       [0, 3],
-      [3, 643],
-      [643, 833],
-      [833, 1123],
+      [3, 123],
+      [123, 163],
+      [163, 803],
     ]
   );
 });
