@@ -17,7 +17,6 @@ import { RequestPathSection } from './components/RequestPathSection';
 import { ScrollMorphNavbar } from './components/ScrollMorphNavbar';
 import { SiteFooter } from './components/SiteFooter';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
-import { TopModelsSection } from './components/TopModelsSection';
 import { UsageAndFaqSection } from './components/UsageAndFaqSection';
 import { useLandingControls } from './hooks/useLandingControls';
 import { usePrefersReducedMotion } from './lib/use-prefers-reduced-motion';
@@ -203,9 +202,6 @@ export default function App() {
               <div className="request-underlay-pages" ref={underlayPagesRef}>
                 <div className="request-underlay-page" data-underlay-page="request-path">
                   <RequestPathSection />
-                </div>
-                <div className="request-underlay-page" data-underlay-page="top-models">
-                  <TopModelsSection />
                 </div>
               </div>
             </div>

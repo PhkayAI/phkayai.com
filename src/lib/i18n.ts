@@ -1,5 +1,3 @@
-import { formatCompactNumber, TOP_MODELS, type TopModelFilter } from './topModels';
-
 export type Locale = 'en' | 'km';
 
 interface UsageCardCopy {
@@ -73,14 +71,6 @@ export interface SiteCopy {
       detail: string;
     }[];
     runs: Record<string, { name: string; status: string }>;
-  };
-  topModels: {
-    title: string;
-    subtitles: Record<TopModelFilter, string>;
-    chartAria: Record<TopModelFilter, string>;
-    filterAria: string;
-    filters: Record<TopModelFilter, string>;
-    swipeHint: string;
   };
   modelMap: {
     boardAria: string;
@@ -299,26 +289,6 @@ export const COPY: Record<Locale, SiteCopy> = {
         'privacy-check': { name: 'Privacy check', status: 'Done' },
         'search-rerank': { name: 'Search rerank', status: 'Running' },
       },
-    },
-    topModels: {
-      title: 'The models teams reach for most.',
-      subtitles: {
-        model: 'The 20 most-used models on Phkay, ranked by share of routed requests.',
-        health: 'The 20 most-used models on Phkay, ranked by healthy request rate.',
-        costSaved: 'The 20 most-used models on Phkay, ranked by estimated cost saved.',
-      },
-      chartAria: {
-        model: 'Top 20 models by share of routed requests',
-        health: 'Top 20 models by healthy request rate',
-        costSaved: 'Top 20 models by estimated cost saved',
-      },
-      filterAria: 'Choose top models metric',
-      filters: {
-        model: 'Model',
-        health: 'Health',
-        costSaved: 'Cost Saved',
-      },
-      swipeHint: 'Swipe to explore all 20 models',
     },
     modelMap: {
       boardAria: 'Agent routes',
@@ -552,17 +522,6 @@ export const COPY: Record<Locale, SiteCopy> = {
           ],
         },
         {
-          id: 'top-models',
-          title: 'The models teams reach for most.',
-          paragraphs: [
-            'The most-used models routed through Phkay over the last 30 days, ranked by share of requests.',
-          ],
-          items: TOP_MODELS.map((model) => ({
-            title: model.name,
-            body: `${model.providerName} · ${model.share.toFixed(1)}% share · ${formatCompactNumber(model.requests)} requests`,
-          })),
-        },
-        {
           id: 'about',
           title: 'One agentic platform on one clean gateway.',
           paragraphs: [
@@ -734,26 +693,6 @@ export const COPY: Record<Locale, SiteCopy> = {
           status: 'កំពុងដំណើរការ',
         },
       },
-    },
-    topModels: {
-      title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
-      subtitles: {
-        model: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមចំណែកកិច្ចការ។',
-        health: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមអត្រាជោគជ័យ។',
-        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 នៅលើ Phkay រៀបចំតាមការសន្សំថ្លៃ។',
-      },
-      chartAria: {
-        model: 'ម៉ូឌែលកំពូលទាំង 20 តាមចំណែកកិច្ចការដែលបានបញ្ជូន',
-        health: 'ម៉ូឌែលកំពូលទាំង 20 តាមអត្រាកិច្ចការជោគជ័យ',
-        costSaved: 'ម៉ូឌែលកំពូលទាំង 20 តាមការសន្សំថ្លៃប៉ាន់ស្មាន',
-      },
-      filterAria: 'ជ្រើសរើសម៉ែត្ររបស់ម៉ូឌែលកំពូល',
-      filters: {
-        model: 'ម៉ូឌែល',
-        health: 'ប្រសិទ្ធភាព',
-        costSaved: 'ការសន្សំថ្លៃ',
-      },
-      swipeHint: 'អូសដើម្បីមើលម៉ូឌែលទាំង 20',
     },
     modelMap: {
       boardAria: 'ផ្លូវភ្នាក់ងារ',
@@ -986,17 +925,6 @@ export const COPY: Record<Locale, SiteCopy> = {
               body: 'កក់ទុកថ្លៃដើមប៉ាន់ស្មាននៃកិច្ចការ។',
             },
           ],
-        },
-        {
-          id: 'top-models',
-          title: 'ម៉ូឌែលដែលក្រុមការងារប្រើប្រាស់ច្រើនជាងគេ។',
-          paragraphs: [
-            'ម៉ូឌែលដែលត្រូវបានប្រើប្រាស់ច្រើនជាងគេតាមរយៈ Phkay ក្នុងរយៈពេល 30 ថ្ងៃចុងក្រោយ រៀបចំតាមចំណែកនៃកិច្ចការ។',
-          ],
-          items: TOP_MODELS.map((model) => ({
-            title: model.name,
-            body: `${model.providerName} · ចំណែក ${model.share.toFixed(1)}% · ${formatCompactNumber(model.requests)} កិច្ចការ`,
-          })),
         },
         {
           id: 'about',
